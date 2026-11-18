@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { Quiz, SubmitQuizResponse } from '../types';
-import { Trophy, ArrowLeft, ArrowRight, Award, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Trophy, ArrowLeft, ArrowRight, Award, CheckCircle2, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface QuizPlayPageProps {
@@ -20,6 +20,94 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [startTime] = useState<number>(Date.now());
   const [error, setError] = useState<string | null>(null);
+
+  // ── Síntesis de Voz (Text-to-Speech) ─────────────────────
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [autoPlayVoice, setAutoPlayVoice] = useState(false);
+
+  const stopSpeaking = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
+  };
+
+  const speakCurrentQuestion = (targetQuestion = currentQuestion) => {
+    if (!targetQuestion || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const isEnglish = quiz?.area === 'ingles';
+    const lang = isEnglish ? 'en-US' : 'es-MX';
+
+    const optionsText = (targetQuestion.options || [])
+      .map((opt, idx) => {
+        const letter = String.fromCharCode(65 + idx);
+        return isEnglish ? `Option ${letter}: ${opt.text}` : `Opción ${letter}: ${opt.text}`;
+      })
+      .join('. ');
+
+    const fullText = isEnglish
+      ? `Question: ${targetQuestion.text}. ${optionsText}`
+      : `Pregunta: ${targetQuestion.text}. ${optionsText}`;
+
+    const utterance = new SpeechSynthesisUtterance(fullText);
+    utterance.lang = lang;
+    utterance.rate = 0.95;
+    utterance.pitch = 1.0;
+
+    // Seleccionar una voz natural en el idioma deseado
+    const voices = window.speechSynthesis.getVoices();
+    const prefix = lang.slice(0, 2);
+    const preferredVoice =
+      voices.find(
+        (v) =>
+          v.lang.toLowerCase().startsWith(prefix) &&
+          (v.name.includes('Natural') ||
+            v.name.includes('Google') ||
+            v.name.includes('Mexico') ||
+            v.name.includes('Paulina') ||
+            v.name.includes('Samantha')),
+      ) || voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+
+    if (preferredVoice) {
+      utterance.voice = preferredVoice;
+    }
+
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const toggleSpeak = () => {
+    if (isSpeaking) {
+      stopSpeaking();
+    } else {
+      speakCurrentQuestion();
+    }
+  };
+
+  // Limpieza al desmontar o salir
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
+
+  // Al cambiar de pregunta, detener audio previo o reproducir si autoPlayVoice está activo
+  useEffect(() => {
+    stopSpeaking();
+    if (autoPlayVoice && currentQuestion) {
+      const timer = setTimeout(() => {
+        speakCurrentQuestion(currentQuestion);
+      }, 350);
+      return () => clearTimeout(timer);
+    }
+  }, [currentIndex, autoPlayVoice]);
 
   useEffect(() => {
     setLoading(true);
@@ -64,6 +152,7 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
       return;
     }
 
+    stopSpeaking();
     setIsSubmitting(true);
     setError(null);
 
@@ -161,18 +250,37 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
   return (
     <div className="max-w-2xl mx-auto py-6 space-y-6">
       {/* Header del Quiz */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <button
-          onClick={onBack}
+          onClick={() => {
+            stopSpeaking();
+            onBack();
+          }}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Salir de la trivia</span>
         </button>
 
-        <span className="text-xs font-bold text-blue-900 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
-          Pregunta {currentIndex + 1} de {questions.length}
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAutoPlayVoice((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition ${
+              autoPlayVoice
+                ? 'bg-purple-100 text-purple-900 border-purple-300 shadow-sm'
+                : 'bg-slate-100 text-slate-600 border-slate-200 hover:text-slate-900'
+            }`}
+            title={autoPlayVoice ? 'Desactivar lectura automática de preguntas' : 'Activar lectura automática al avanzar'}
+          >
+            <Volume2 className="w-3.5 h-3.5 text-purple-700" />
+            <span>Auto-voz: {autoPlayVoice ? 'Activada' : 'Desactivada'}</span>
+          </button>
+
+          <span className="text-xs font-bold text-blue-900 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+            Pregunta {currentIndex + 1} de {questions.length}
+          </span>
+        </div>
       </div>
 
       {/* Barra de progreso en cobalto y lila */}
@@ -187,9 +295,42 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
       {currentQuestion && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-blue-100 shadow-md space-y-6">
           <div className="flex items-start justify-between gap-4">
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug font-display">
-              {currentQuestion.text}
-            </h2>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleSpeak}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition shadow-sm ${
+                    isSpeaking
+                      ? 'bg-rose-500 hover:bg-rose-600 text-white animate-pulse'
+                      : 'bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200'
+                  }`}
+                  title={isSpeaking ? 'Detener lectura de voz' : 'Escuchar pregunta y opciones'}
+                >
+                  {isSpeaking ? (
+                    <>
+                      <VolumeX className="w-3.5 h-3.5" />
+                      <span>Detener voz</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-3.5 h-3.5 text-blue-700" />
+                      <span>Escuchar pregunta</span>
+                    </>
+                  )}
+                </button>
+                {isSpeaking && (
+                  <span className="text-[11px] font-semibold text-purple-600 animate-pulse">
+                    🔊 Leyendo en voz alta...
+                  </span>
+                )}
+              </div>
+
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug font-display pt-1">
+                {currentQuestion.text}
+              </h2>
+            </div>
+
             <span className="shrink-0 px-2.5 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-lg border border-purple-200">
               +{currentQuestion.points} pts
             </span>
