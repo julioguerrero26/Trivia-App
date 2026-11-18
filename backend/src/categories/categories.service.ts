@@ -23,11 +23,12 @@ export class CategoriesService {
     return this.prisma.category.create({ data: dto });
   }
 
-  async findAll(area?: CulturalArea, onlyActive = true) {
+  async findAll(area?: CulturalArea, onlyActive = true, isAdmin = false) {
     return this.prisma.category.findMany({
       where: {
         ...(area && { area }),
         ...(onlyActive && { isActive: true }),
+        ...(!isAdmin && { isAdminOnly: false }),
       },
       include: {
         _count: {

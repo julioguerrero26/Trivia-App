@@ -1,7 +1,7 @@
 // src/lessons/lessons.controller.ts
 
 import {
-  Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards,
+  Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query, UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CulturalArea, DifficultyLevel, Role } from '@prisma/client';
@@ -41,8 +41,17 @@ export class LessonsController {
     @Query('categoryId') categoryId?: string,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
+    @Headers('authorization') authHeader?: string,
   ) {
-    return this.lessonsService.findAll({ area, difficulty, categoryId, page, limit });
+    let isAdmin = false;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.split(' ')[1];
+        const payload: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+        if (payload?.role === 'administrador') isAdmin = true;
+      } catch {}
+    }
+    return this.lessonsService.findAll({ area, difficulty, categoryId, page, limit, isAdmin });
   }
 
   @Public()

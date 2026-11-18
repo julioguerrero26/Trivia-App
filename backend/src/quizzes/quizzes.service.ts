@@ -40,10 +40,11 @@ export class QuizzesService {
     onlyPublished?: boolean;
     page?: number;
     limit?: number;
+    isAdmin?: boolean;
   }) {
     const {
       area, difficulty, categoryId, createdById,
-      onlyPublished = true,
+      onlyPublished = true, isAdmin = false,
     } = params;
     const pageNum = Number.isInteger(Number(params.page)) && Number(params.page) > 0 ? Number(params.page) : 1;
     const limitNum = Number.isInteger(Number(params.limit)) && Number(params.limit) > 0 ? Number(params.limit) : 20;
@@ -55,6 +56,7 @@ export class QuizzesService {
       ...(categoryId && { categoryId }),
       ...(createdById && { createdById }),
       ...(onlyPublished && { isPublished: true }),
+      ...(!isAdmin && { isAdminOnly: false }),
     };
 
     const [quizzes, total] = await Promise.all([
@@ -78,7 +80,7 @@ export class QuizzesService {
     };
   }
 
-  async findOne(id: string, includeAnswers = false) {
+  async findOne(id: string, includeAnswers = false, userRole?: string) {
     const quiz = await this.prisma.quiz.findUnique({
       where: { id },
       include: {
@@ -104,11 +106,17 @@ export class QuizzesService {
     });
 
     if (!quiz) throw new NotFoundException('Cuestionario no encontrado');
+    if (quiz.isAdminOnly && userRole !== 'administrador') {
+      throw new ForbiddenException('Este cuestionario es exclusivo para administradores');
+    }
     return quiz;
   }
 
   // Enviar respuestas y calcular resultado
   async submitQuiz(quizId: string, userId: string, dto: SubmitQuizDto) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('Usuario no encontrado');
+
     const quiz = await this.prisma.quiz.findUnique({
       where: { id: quizId },
       include: {
@@ -121,6 +129,9 @@ export class QuizzesService {
 
     if (!quiz) throw new NotFoundException('Cuestionario no encontrado');
     if (!quiz.isPublished) throw new BadRequestException('El cuestionario no está disponible');
+    if (quiz.isAdminOnly && user.role !== 'administrador') {
+      throw new ForbiddenException('Este cuestionario es exclusivo para administradores');
+    }
 
     // Evaluar respuestas
     let correctCount = 0;

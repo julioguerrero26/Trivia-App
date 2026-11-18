@@ -29,6 +29,30 @@ export const FALLBACK_CATEGORIES: Category[] = [
     description: 'Muralismo, alebrijes, cerámica de Talavera, literatura, mariachi y artes visuales.',
     _count: { lessons: 2, activities: 0, quizzes: 1 },
   },
+  {
+    id: 'cat-programacion',
+    name: 'Programación y Software',
+    area: 'programacion',
+    description: 'Exclusivo Admin: Algoritmos, complejidad Big-O, principios SOLID y arquitectura web.',
+    isAdminOnly: true,
+    _count: { lessons: 1, activities: 0, quizzes: 1 },
+  },
+  {
+    id: 'cat-ingles',
+    name: 'Inglés Avanzado',
+    area: 'ingles',
+    description: 'Exclusivo Admin: Gramática avanzada C1/C2, subjuntivo, condicionales invertidas y modismos.',
+    isAdminOnly: true,
+    _count: { lessons: 1, activities: 0, quizzes: 1 },
+  },
+  {
+    id: 'cat-teologia',
+    name: 'Teología e Historia Religiosa',
+    area: 'teologia',
+    description: 'Exclusivo Admin: Lenguas bíblicas, primeros concilios ecuménicos y teología escolástica.',
+    isAdminOnly: true,
+    _count: { lessons: 1, activities: 0, quizzes: 1 },
+  },
 ];
 
 export const FALLBACK_LESSONS: Lesson[] = [
@@ -201,6 +225,73 @@ Traída de España a la ciudad de Puebla en el siglo XVI, la Talavera poblana cu
     orderIndex: 2,
     categoryId: 'cat-arte',
   },
+  // ADMIN ONLY
+  {
+    id: 'lesson-admin-prog-01',
+    title: 'Arquitectura de Software, Algoritmos y Código Limpio',
+    summary: 'Módulo Exclusivo Admin: Principios SOLID, complejidad algorítmica y patrones de diseño.',
+    content: `### Principios SOLID en Desarrollo Moderno
+1. Single Responsibility (SRP): Una clase o módulo debe tener un único motivo de cambio.
+2. Open/Closed (OCP): Abierto a extensión, cerrado a modificación.
+3. Liskov Substitution (LSP): Las subclases deben poder sustituir a sus clases base sin romper el programa.
+4. Interface Segregation (ISP): Diseñar interfaces pequeñas y especializadas.
+5. Dependency Inversion (DIP): Invertir las dependencias hacia abstracciones, no implementaciones concretas.
+
+### Análisis Asintótico y Notación Big-O
+- O(1): Tiempo constante (lookup en HashMap / Diccionario).
+- O(log n): Búsqueda binaria sobre arreglos ordenados.
+- O(n): Recorrido lineal.
+- O(n log n): Algoritmos de ordenamiento como Mergesort o Quicksort promedio.`,
+    area: 'programacion',
+    difficulty: 'avanzado',
+    isPublished: true,
+    isAdminOnly: true,
+    orderIndex: 1,
+    categoryId: 'cat-programacion',
+  },
+  {
+    id: 'lesson-admin-ing-01',
+    title: 'Advanced English Grammar & High-Level Idioms',
+    summary: 'Módulo Exclusivo Admin: Inverted conditionals, the subjunctive mood, and leadership idioms.',
+    content: `### Advanced Grammatical Structures
+1. Inverted Conditionals:
+   - "Should you have any inquiries, feel free to reach out." (Formal variant of "If you should have").
+   - "Had we anticipated this risk, the outcome would have differed."
+
+2. The Subjunctive Mood:
+   - Used for demands, recommendations, and formal motions: "The board requested that he submit the revised report."
+
+### High-Frequency Business Idioms
+- "To hit the ground running": To begin an endeavor with maximum effectiveness.
+- "To bite the bullet": To face a daunting challenge with courage.`,
+    area: 'ingles',
+    difficulty: 'avanzado',
+    isPublished: true,
+    isAdminOnly: true,
+    orderIndex: 1,
+    categoryId: 'cat-ingles',
+  },
+  {
+    id: 'lesson-admin-teol-01',
+    title: 'Historia Bíblica, Concilios y Teología Sistemática',
+    summary: 'Módulo Exclusivo Admin: Manuscritos originales, lenguas bíblicas y debates escolásticos.',
+    content: `### Lenguas Bíblicas Originales
+- Antiguo Testamento: Hebreo bíblico clásico con pasajes en arameo (Daniel y Esdras).
+- Nuevo Testamento: Griego koiné helenístico.
+
+### Primeros Concilios Ecuménicos
+1. Nicea I (325 d.C.): Afirmó la consustancialidad (homoousios) del Hijo con el Padre contra el arrianismo.
+2. Calcedonia (451 d.C.): Formuló la doctrina de la unión hipostática (plena divinidad y plena humanidad sin mezcla).
+
+### Escolástica Medieval
+Santo Tomás de Aquino integró la filosofía aristotélica con la doctrina cristiana en la célebre Summa Theologiae.`,
+    area: 'teologia',
+    difficulty: 'avanzado',
+    isPublished: true,
+    isAdminOnly: true,
+    orderIndex: 1,
+    categoryId: 'cat-teologia',
+  },
 ];
 
 export const FALLBACK_QUIZZES: Quiz[] = [
@@ -369,6 +460,166 @@ export const FALLBACK_QUIZZES: Quiz[] = [
           { id: 'qa1-2-b', text: 'Manuel Jiménez Ramírez', isCorrect: false },
           { id: 'qa1-2-c', text: 'Hermenegildo Bustos', isCorrect: false },
           { id: 'qa1-2-d', text: 'Francisco Toledo', isCorrect: false },
+        ],
+      },
+    ],
+  },
+  // ADMIN ONLY QUIZZES
+  {
+    id: 'quiz-admin-prog-01',
+    title: 'Trivia Exclusiva Admin: Fundamentos de Programación y Software',
+    description: 'Exclusivo Administradores: Algoritmos, complejidad Big-O, principios SOLID y bases de datos.',
+    area: 'programacion',
+    difficulty: 'avanzado',
+    timeLimit: 12,
+    passingScore: 75,
+    isPublished: true,
+    isAdminOnly: true,
+    categoryId: 'cat-programacion',
+    questions: [
+      {
+        id: 'qprog-1',
+        text: '¿Cuál es la complejidad temporal en el peor caso de una búsqueda binaria sobre un array ordenado?',
+        explanation: 'La búsqueda binaria divide el espacio a la mitad en cada iteración, resultando en O(log n).',
+        orderIndex: 1,
+        points: 15,
+        options: [
+          { id: 'qp1-a', text: 'O(log n)', isCorrect: true },
+          { id: 'qp1-b', text: 'O(n)', isCorrect: false },
+          { id: 'qp1-c', text: 'O(n log n)', isCorrect: false },
+          { id: 'qp1-d', text: 'O(1)', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qprog-2',
+        text: '¿Qué principio de SOLID dicta que las clases deben estar abiertas para extensión pero cerradas para modificación?',
+        explanation: 'Open/Closed Principle (OCP) permite agregar nueva funcionalidad sin alterar el código existente.',
+        orderIndex: 2,
+        points: 15,
+        options: [
+          { id: 'qp2-a', text: 'Principio Open/Closed (OCP)', isCorrect: true },
+          { id: 'qp2-b', text: 'Principio de Responsabilidad Única (SRP)', isCorrect: false },
+          { id: 'qp2-c', text: 'Segregación de Interfaces (ISP)', isCorrect: false },
+          { id: 'qp2-d', text: 'Inversión de Dependencias (DIP)', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qprog-3',
+        text: 'En bases de datos relacionales, ¿qué propiedad de ACID garantiza el principio de "todo o nada" en una transacción?',
+        explanation: 'La Atomicidad asegura que todas las operaciones de la transacción se apliquen o ninguna lo haga.',
+        orderIndex: 3,
+        points: 15,
+        options: [
+          { id: 'qp3-a', text: 'Atomicidad (Atomicity)', isCorrect: true },
+          { id: 'qp3-b', text: 'Consistencia (Consistency)', isCorrect: false },
+          { id: 'qp3-c', text: 'Aislamiento (Isolation)', isCorrect: false },
+          { id: 'qp3-d', text: 'Durabilidad (Durability)', isCorrect: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'quiz-admin-ing-01',
+    title: 'Trivia Exclusiva Admin: Advanced English & Idiomatic Mastery',
+    description: 'Exclusivo Administradores: Gramática de nivel C1/C2, subjuntivo y expresiones idiomáticas.',
+    area: 'ingles',
+    difficulty: 'avanzado',
+    timeLimit: 10,
+    passingScore: 75,
+    isPublished: true,
+    isAdminOnly: true,
+    categoryId: 'cat-ingles',
+    questions: [
+      {
+        id: 'qing-1',
+        text: 'What is the exact meaning of the common English idiom "to bite the bullet"?',
+        explanation: '"To bite the bullet" means to face an inevitable and grim situation with fortitude.',
+        orderIndex: 1,
+        points: 15,
+        options: [
+          { id: 'qi1-a', text: 'To face an inevitable, difficult situation with courage', isCorrect: true },
+          { id: 'qi1-b', text: 'To speak impulsively without measuring consequences', isCorrect: false },
+          { id: 'qi1-c', text: 'To retreat from an ongoing competition', isCorrect: false },
+          { id: 'qi1-d', text: 'To accept physical pain without complaining', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qing-2',
+        text: 'Complete with the correct inverted conditional: "_______ you require further assistance, please contact our team."',
+        explanation: '"Should you require" is the formal inverted form of "If you should require".',
+        orderIndex: 2,
+        points: 15,
+        options: [
+          { id: 'qi2-a', text: 'Should', isCorrect: true },
+          { id: 'qi2-b', text: 'Were', isCorrect: false },
+          { id: 'qi2-c', text: 'Had', isCorrect: false },
+          { id: 'qi2-d', text: 'Would', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qing-3',
+        text: 'Which word serves as the closest antonym to "ephemeral"?',
+        explanation: 'Ephemeral means brief or fleeting; enduring is its exact opposite.',
+        orderIndex: 3,
+        points: 15,
+        options: [
+          { id: 'qi3-a', text: 'Enduring', isCorrect: true },
+          { id: 'qi3-b', text: 'Transient', isCorrect: false },
+          { id: 'qi3-c', text: 'Fleeting', isCorrect: false },
+          { id: 'qi3-d', text: 'Momentary', isCorrect: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'quiz-admin-teol-01',
+    title: 'Trivia Exclusiva Admin: Teología, Historia Bíblica y Filosofía',
+    description: 'Exclusivo Administradores: Lenguas bíblicas, concilios ecuménicos y teología sistemática.',
+    area: 'teologia',
+    difficulty: 'avanzado',
+    timeLimit: 12,
+    passingScore: 75,
+    isPublished: true,
+    isAdminOnly: true,
+    categoryId: 'cat-teologia',
+    questions: [
+      {
+        id: 'qteol-1',
+        text: '¿En qué idiomas originales fueron redactados los textos canónicos bíblicos?',
+        explanation: 'El Antiguo Testamento en hebreo clásico con partes en arameo; el Nuevo Testamento en griego koiné.',
+        orderIndex: 1,
+        points: 15,
+        options: [
+          { id: 'qt1-a', text: 'Hebreo y Arameo (Antiguo) y Griego Koiné (Nuevo)', isCorrect: true },
+          { id: 'qt1-b', text: 'Latín clásico (Antiguo) y Griego ático (Nuevo)', isCorrect: false },
+          { id: 'qt1-c', text: 'Siríaco (Antiguo) y Copto antiguo (Nuevo)', isCorrect: false },
+          { id: 'qt1-d', text: 'Latín de la Vulgata en ambos testamentos', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qteol-2',
+        text: '¿Qué concilio ecuménico convocado en el año 325 d.C. definió la doctrina de la consustancialidad (homoousios)?',
+        explanation: 'El Primer Concilio de Nicea, convocado bajo el mandato del emperador Constantino I.',
+        orderIndex: 2,
+        points: 15,
+        options: [
+          { id: 'qt2-a', text: 'Primer Concilio de Nicea (325 d.C.)', isCorrect: true },
+          { id: 'qt2-b', text: 'Concilio de Calcedonia (451 d.C.)', isCorrect: false },
+          { id: 'qt2-c', text: 'Concilio de Éfeso (431 d.C.)', isCorrect: false },
+          { id: 'qt2-d', text: 'Concilio de Trento (1545 d.C.)', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qteol-3',
+        text: '¿Quién fue el célebre teólogo escolástico del siglo XIII autor de la monumental "Summa Theologiae"?',
+        explanation: 'Santo Tomás de Aquino, Doctor Angélico de la Iglesia.',
+        orderIndex: 3,
+        points: 15,
+        options: [
+          { id: 'qt3-a', text: 'Santo Tomás de Aquino', isCorrect: true },
+          { id: 'qt3-b', text: 'San Agustín de Hipona', isCorrect: false },
+          { id: 'qt3-c', text: 'San Anselmo de Canterbury', isCorrect: false },
+          { id: 'qt3-d', text: 'Guillermo de Ockham', isCorrect: false },
         ],
       },
     ],

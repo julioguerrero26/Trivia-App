@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { Category, CulturalArea } from '../types';
-import { Landmark, Sparkles, Utensils, Palette, ArrowRight, BookOpen, Trophy } from 'lucide-react';
+import { Landmark, Sparkles, Utensils, Palette, ArrowRight, BookOpen, Trophy, Code2, Languages, BookMarked, Crown } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 interface HomePageProps {
   onSelectArea: (area: CulturalArea) => void;
@@ -71,9 +72,46 @@ const AREA_META: Record<
     buttonColor: 'text-violet-700 hover:text-violet-900',
     desc: 'Muralismo mexicano, textiles bordados, alfarería, alebrijes y literatura de nuestras regiones.',
   },
+  programacion: {
+    title: 'Programación y Software',
+    tag: '👑 Exclusivo Admin',
+    icon: Code2,
+    cardBorder: 'border-cyan-200 hover:border-cyan-500 hover:shadow-cyan-500/10',
+    cardBg: 'bg-gradient-to-b from-cyan-50/90 to-white',
+    iconBg: 'bg-cyan-700',
+    iconColor: 'text-white',
+    badgeStyle: 'bg-cyan-100 text-cyan-900 border-cyan-300',
+    buttonColor: 'text-cyan-800 hover:text-cyan-950',
+    desc: 'Complejidad algorítmica Big-O, principios SOLID, diseño arquitectónico y desarrollo web full-stack.',
+  },
+  ingles: {
+    title: 'Inglés Avanzado',
+    tag: '👑 Exclusivo Admin',
+    icon: Languages,
+    cardBorder: 'border-emerald-200 hover:border-emerald-500 hover:shadow-emerald-500/10',
+    cardBg: 'bg-gradient-to-b from-emerald-50/90 to-white',
+    iconBg: 'bg-emerald-700',
+    iconColor: 'text-white',
+    badgeStyle: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+    buttonColor: 'text-emerald-800 hover:text-emerald-950',
+    desc: 'Gramática avanzada C1/C2, modo subjuntivo, condicionales invertidas y modismos corporativos.',
+  },
+  teologia: {
+    title: 'Teología e Historia Religiosa',
+    tag: '👑 Exclusivo Admin',
+    icon: BookMarked,
+    cardBorder: 'border-rose-200 hover:border-rose-500 hover:shadow-rose-500/10',
+    cardBg: 'bg-gradient-to-b from-rose-50/90 to-white',
+    iconBg: 'bg-rose-700',
+    iconColor: 'text-white',
+    badgeStyle: 'bg-rose-100 text-rose-900 border-rose-300',
+    buttonColor: 'text-rose-800 hover:text-rose-950',
+    desc: 'Lenguas bíblicas clásicas, primeros concilios ecuménicos, doctrina escolástica y filosofía.',
+  },
 };
 
 export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate }) => {
+  const { user } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
@@ -204,6 +242,71 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate }) 
           })}
         </div>
       </section>
+
+      {/* Módulos Especiales para Administradores */}
+      {user?.role === 'administrador' && (
+        <section className="space-y-6 pt-6 border-t-2 border-dashed border-purple-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 border border-purple-300 text-purple-900 text-xs font-bold mb-2">
+                <Crown className="w-3.5 h-3.5 text-purple-700" />
+                <span>Panel Especial: Privilegios de Administrador</span>
+              </div>
+              <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <span>Trivias de Programación, Inglés y Teología</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                Módulos de especialidad técnica y humanista con acceso exclusivo para tu rol de administrador.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {(['programacion', 'ingles', 'teologia'] as CulturalArea[]).map((areaKey) => {
+              const meta = AREA_META[areaKey];
+              const Icon = meta.icon;
+              const categoryData = categories.find((c) => c.area === areaKey);
+
+              return (
+                <div
+                  key={areaKey}
+                  onClick={() => onSelectArea(areaKey)}
+                  className={`group cursor-pointer rounded-2xl p-6 border-2 ${meta.cardBorder} ${meta.cardBg} shadow-sm transition-all flex flex-col justify-between`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${meta.badgeStyle}`}>
+                        {meta.tag}
+                      </span>
+                      <div className={`w-9 h-9 rounded-xl ${meta.iconBg} ${meta.iconColor} flex items-center justify-center shadow-sm`}>
+                        <Icon className="w-4 h-4" />
+                      </div>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-800 transition-colors">
+                      {categoryData?.name || meta.title}
+                    </h3>
+
+                    <p className="text-xs text-slate-600 mt-2 leading-relaxed font-medium">
+                      {categoryData?.description || meta.desc}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-slate-200/60 flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-500">
+                      {categoryData?._count?.quizzes ?? 1} cuestionario activo
+                    </span>
+                    <span className={`inline-flex items-center gap-1 text-xs font-extrabold ${meta.buttonColor} group-hover:translate-x-0.5 transition-transform`}>
+                      <span>Entrar</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

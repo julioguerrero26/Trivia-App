@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { Quiz, CulturalArea } from '../types';
-import { Trophy, Clock, CheckCircle2, ChevronRight, HelpCircle } from 'lucide-react';
+import { Trophy, Clock, CheckCircle2, ChevronRight, HelpCircle, Crown } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 interface QuizzesPageProps {
   selectedArea?: CulturalArea | null;
@@ -9,6 +10,8 @@ interface QuizzesPageProps {
 }
 
 export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelectQuiz }) => {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'administrador';
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterArea, setFilterArea] = useState<string>(selectedArea || '');
@@ -52,6 +55,24 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
               {area}
             </button>
           ))}
+          {isAdmin && (
+            <>
+              {(['programacion', 'ingles', 'teologia'] as CulturalArea[]).map((area) => (
+                <button
+                  key={area}
+                  onClick={() => setFilterArea(area)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all flex items-center gap-1 ${
+                    filterArea === area
+                      ? 'bg-amber-600 text-white shadow-sm'
+                      : 'text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200'
+                  }`}
+                >
+                  <Crown className="w-3 h-3 text-amber-500" />
+                  <span>{area}</span>
+                </button>
+              ))}
+            </>
+          )}
         </div>
       </div>
 
@@ -74,9 +95,17 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
-                    {quiz.area}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                      {quiz.area}
+                    </span>
+                    {quiz.isAdminOnly && (
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
+                        <Crown className="w-2.5 h-2.5 text-amber-600" />
+                        Admin
+                      </span>
+                    )}
+                  </div>
                   <span className="text-xs text-slate-500 font-semibold capitalize">
                     Dificultad: {quiz.difficulty}
                   </span>

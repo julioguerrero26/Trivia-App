@@ -8,6 +8,21 @@ class ApiService {
     return localStorage.getItem('trivia_token');
   }
 
+  private isUserAdmin(): boolean {
+    const token = this.getToken();
+    if (!token) return false;
+    try {
+      const parts = token.split('.');
+      if (parts.length >= 2) {
+        const payload = JSON.parse(atob(parts[1]));
+        return payload?.role === 'administrador';
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const token = this.getToken();
     const headers: Record<string, string> = {
@@ -54,8 +69,9 @@ class ApiService {
           : credentials.email.includes('maestro')
           ? 'maestro'
           : 'alumno';
+        const demoPayload = btoa(JSON.stringify({ role, sub: 'demo-' + role }));
         const demoData: AuthResponse = {
-          accessToken: 'demo-token-' + Date.now(),
+          accessToken: `demo.${demoPayload}.signature`,
           user: {
             id: 'demo-user-1',
             email: credentials.email,
@@ -131,48 +147,67 @@ class ApiService {
 
   // ── Categorías ────────────────────────────────────────────
   async getCategories(area?: string): Promise<Category[]> {
+    const isAdmin = this.isUserAdmin();
     try {
       const query = area ? `?area=${area}` : '';
       const data = await this.request<Category[]>(`/categories${query}`);
       if (Array.isArray(data) && data.length > 0) return data;
-      return FALLBACK_CATEGORIES.filter((c) => !area || c.area === area);
+      return FALLBACK_CATEGORIES
+        .filter((c) => (isAdmin ? true : !c.isAdminOnly))
+        .filter((c) => !area || c.area === area);
     } catch {
-      return FALLBACK_CATEGORIES.filter((c) => !area || c.area === area);
+      return FALLBACK_CATEGORIES
+        .filter((c) => (isAdmin ? true : !c.isAdminOnly))
+        .filter((c) => !area || c.area === area);
     }
   }
 
   async getCategory(id: string): Promise<Category & { lessons: Lesson[]; quizzes: Quiz[] }> {
+    const isAdmin = this.isUserAdmin();
     try {
       return await this.request(`/categories/${id}`);
     } catch {
       const found = FALLBACK_CATEGORIES.find((c) => c.id === id) || FALLBACK_CATEGORIES[0];
-      const lessons = FALLBACK_LESSONS.filter((l) => l.area === found.area);
-      const quizzes = FALLBACK_QUIZZES.filter((q) => q.area === found.area);
+      const lessons = FALLBACK_LESSONS
+        .filter((l) => (isAdmin ? true : !l.isAdminOnly))
+        .filter((l) => l.area === found.area);
+      const quizzes = FALLBACK_QUIZZES
+        .filter((q) => (isAdmin ? true : !q.isAdminOnly))
+        .filter((q) => q.area === found.area);
       return { ...found, lessons, quizzes };
     }
   }
 
   // ── Lecciones ─────────────────────────────────────────────
   async getLessons(params?: { area?: string; categoryId?: string }): Promise<{ data: Lesson[] }> {
+    const isAdmin = this.isUserAdmin();
     try {
       const query = new URLSearchParams(params as any).toString();
       const res = await this.request<{ data: Lesson[] }>(`/lessons${query ? `?${query}` : ''}`);
       if (res && Array.isArray(res.data) && res.data.length > 0) return res;
-      const filtered = FALLBACK_LESSONS.filter((l) => !params?.area || l.area === params.area);
+      const filtered = FALLBACK_LESSONS
+        .filter((l) => (isAdmin ? true : !l.isAdminOnly))
+        .filter((l) => !params?.area || l.area === params.area);
       return { data: filtered };
     } catch {
-      const filtered = FALLBACK_LESSONS.filter((l) => !params?.area || l.area === params.area);
+      const filtered = FALLBACK_LESSONS
+        .filter((l) => (isAdmin ? true : !l.isAdminOnly))
+        .filter((l) => !params?.area || l.area === params.area);
       return { data: filtered };
     }
   }
 
   async getLesson(id: string): Promise<Lesson> {
+    const isAdmin = this.isUserAdmin();
     try {
       return await this.request<Lesson>(`/lessons/${id}`);
     } catch {
       const found = FALLBACK_LESSONS.find((l) => l.id === id);
-      if (found) return found;
-      throw new Error('Lección no encontrada');
+      if (!found) throw new Error('Lección no encontrada');
+      if (found.isAdminOnly && !isAdmin) {
+        throw new Error('Esta lección es exclusiva para administradores');
+      }
+      return found;
     }
   }
 
@@ -186,25 +221,34 @@ class ApiService {
 
   // ── Cuestionarios ─────────────────────────────────────────
   async getQuizzes(params?: { area?: string; categoryId?: string }): Promise<{ data: Quiz[] }> {
+    const isAdmin = this.isUserAdmin();
     try {
       const query = new URLSearchParams(params as any).toString();
       const res = await this.request<{ data: Quiz[] }>(`/quizzes${query ? `?${query}` : ''}`);
       if (res && Array.isArray(res.data) && res.data.length > 0) return res;
-      const filtered = FALLBACK_QUIZZES.filter((q) => !params?.area || q.area === params.area);
+      const filtered = FALLBACK_QUIZZES
+        .filter((q) => (isAdmin ? true : !q.isAdminOnly))
+        .filter((q) => !params?.area || q.area === params.area);
       return { data: filtered };
     } catch {
-      const filtered = FALLBACK_QUIZZES.filter((q) => !params?.area || q.area === params.area);
+      const filtered = FALLBACK_QUIZZES
+        .filter((q) => (isAdmin ? true : !q.isAdminOnly))
+        .filter((q) => !params?.area || q.area === params.area);
       return { data: filtered };
     }
   }
 
   async getQuiz(id: string): Promise<Quiz> {
+    const isAdmin = this.isUserAdmin();
     try {
       return await this.request<Quiz>(`/quizzes/${id}`);
     } catch {
       const found = FALLBACK_QUIZZES.find((q) => q.id === id);
-      if (found) return found;
-      throw new Error('Cuestionario no encontrado');
+      if (!found) throw new Error('Cuestionario no encontrado');
+      if (found.isAdminOnly && !isAdmin) {
+        throw new Error('Este cuestionario es exclusivo para administradores');
+      }
+      return found;
     }
   }
 

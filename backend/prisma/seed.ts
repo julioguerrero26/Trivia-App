@@ -104,7 +104,44 @@ async function main() {
     },
   });
 
-  console.log('✅ 4 Categorías temáticas listas');
+  
+  const catProg = await prisma.category.upsert({
+    where: { name: 'Programación y Software' },
+    update: { isAdminOnly: true },
+    create: {
+      name: 'Programación y Software',
+      area: CulturalArea.programacion,
+      description: 'Módulo exclusivo Admin: Algoritmos, arquitecturas, principios SOLID y desarrollo web.',
+      imageUrl: '/images/categories/programacion.jpg',
+      isAdminOnly: true,
+    },
+  });
+
+  const catIngles = await prisma.category.upsert({
+    where: { name: 'Inglés Avanzado' },
+    update: { isAdminOnly: true },
+    create: {
+      name: 'Inglés Avanzado',
+      area: CulturalArea.ingles,
+      description: 'Módulo exclusivo Admin: Gramática avanzada, modismos idiomáticos y vocabulario técnico.',
+      imageUrl: '/images/categories/ingles.jpg',
+      isAdminOnly: true,
+    },
+  });
+
+  const catTeol = await prisma.category.upsert({
+    where: { name: 'Teología e Historia Religiosa' },
+    update: { isAdminOnly: true },
+    create: {
+      name: 'Teología e Historia Religiosa',
+      area: CulturalArea.teologia,
+      description: 'Módulo exclusivo Admin: Historia bíblica, concilios ecuménicos, teología sistemática y filosofía.',
+      imageUrl: '/images/categories/teologia.jpg',
+      isAdminOnly: true,
+    },
+  });
+
+  console.log('✅ 4 Categorías temáticas + 3 Categorías Admin listas');
 
   // ── 3. Insignias del Sistema ──────────────────────────────────────────
   const badgesData = [
@@ -309,6 +346,42 @@ Traída de España a la ciudad de **Puebla** en el siglo XVI, la Talavera poblan
       orderIndex: 2,
       categoryId: catArte.id,
     },
+    // ADMIN ONLY: PROGRAMACION
+    {
+      id: 'lesson-admin-prog-01',
+      title: 'Principios de Arquitectura de Software y Código Limpio',
+      summary: 'Módulo Admin: Principios SOLID, complejidad algorítmica y patrones de diseño.',
+      content: 'Principios SOLID: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation y Dependency Inversion. Complejidad algorítmica Big-O: O(1) acceso directo, O(log n) búsqueda binaria, O(n) iteración simple y O(n log n) ordenamiento eficiente.',
+      area: CulturalArea.programacion,
+      difficulty: DifficultyLevel.avanzado,
+      orderIndex: 1,
+      categoryId: catProg.id,
+      isAdminOnly: true,
+    },
+    // ADMIN ONLY: INGLES
+    {
+      id: 'lesson-admin-ing-01',
+      title: 'Advanced English Grammar & Idiomatic Precision',
+      summary: 'Módulo Admin: Conditional structures, subjunctive mood, and high-frequency idioms.',
+      content: 'Advanced Grammar: Inverted Conditionals (e.g., "Should you require further assistance..."), Subjunctive Mood in formal resolutions, and high-level idiomatic expressions such as "to bite the bullet" and "to hit the ground running".',
+      area: CulturalArea.ingles,
+      difficulty: DifficultyLevel.avanzado,
+      orderIndex: 1,
+      categoryId: catIngles.id,
+      isAdminOnly: true,
+    },
+    // ADMIN ONLY: TEOLOGIA
+    {
+      id: 'lesson-admin-teol-01',
+      title: 'Fundamentos de Teología Histórica y Textos Bíblicos',
+      summary: 'Módulo Admin: Manuscritos antiguos, lenguas bíblicas y concilios fundacionales.',
+      content: 'Lenguas Bíblicas: Antiguo Testamento en hebreo clásico y fragmentos en arameo; Nuevo Testamento en griego koiné. Concilios Ecuménicos: Nicea I (325 d.C.) y Calcedonia (451 d.C.). Teología Escolástica: Santo Tomás de Aquino y la Summa Theologiae.',
+      area: CulturalArea.teologia,
+      difficulty: DifficultyLevel.avanzado,
+      orderIndex: 1,
+      categoryId: catTeol.id,
+      isAdminOnly: true,
+    },
   ];
 
   for (const l of lessonsData) {
@@ -321,6 +394,7 @@ Traída de España a la ciudad de **Puebla** en el siglo XVI, la Talavera poblan
         area: l.area,
         difficulty: l.difficulty,
         isPublished: true,
+        isAdminOnly: (l as any).isAdminOnly ?? false,
         orderIndex: l.orderIndex,
         categoryId: l.categoryId,
       },
@@ -332,6 +406,7 @@ Traída de España a la ciudad de **Puebla** en el siglo XVI, la Talavera poblan
         area: l.area,
         difficulty: l.difficulty,
         isPublished: true,
+        isAdminOnly: (l as any).isAdminOnly ?? false,
         orderIndex: l.orderIndex,
         categoryId: l.categoryId,
       },
@@ -340,10 +415,13 @@ Traída de España a la ciudad de **Puebla** en el siglo XVI, la Talavera poblan
   console.log(`✅ ${lessonsData.length} Lecciones detalladas guardadas`);
 
   // ── 5. Cuestionarios / Trivias de Prueba ──────────────────────────────
-  // Eliminamos quizzes previos si existieran para re-crear con preguntas limpias
+  await prisma.userAnswer.deleteMany();
+  await prisma.result.deleteMany();
+  await prisma.answer.deleteMany();
+  await prisma.question.deleteMany();
   await prisma.quiz.deleteMany({
     where: {
-      id: { in: ['quiz-hist-01', 'quiz-hist-02', 'quiz-trad-01', 'quiz-gastro-01', 'quiz-arte-01'] },
+      id: { in: ['quiz-hist-01', 'quiz-hist-02', 'quiz-trad-01', 'quiz-gastro-01', 'quiz-arte-01', 'quiz-admin-prog-01', 'quiz-admin-ing-01', 'quiz-admin-teol-01'] },
     },
   });
 
@@ -626,6 +704,183 @@ Traída de España a la ciudad de **Puebla** en el siglo XVI, la Talavera poblan
         },
       ],
     },
+    // 6. QUIZ ADMIN: PROGRAMACION
+    {
+      id: 'quiz-admin-prog-01',
+      title: 'Trivia Exclusiva Admin: Fundamentos de Programación y Software',
+      description: 'Cuestionario de nivel avanzado exclusivo para administradores sobre desarrollo, algoritmos y buenas prácticas.',
+      area: CulturalArea.programacion,
+      difficulty: DifficultyLevel.avanzado,
+      timeLimit: 12,
+      passingScore: 75,
+      categoryId: catProg.id,
+      isAdminOnly: true,
+      questions: [
+        {
+          text: '¿Cuál es la complejidad temporal en el peor caso de una búsqueda binaria sobre un array ordenado?',
+          explanation: 'La búsqueda binaria divide el espacio de búsqueda a la mitad en cada paso, resultando en O(log n).',
+          points: 15,
+          options: [
+            { text: 'O(log n)', isCorrect: true },
+            { text: 'O(n)', isCorrect: false },
+            { text: 'O(n log n)', isCorrect: false },
+            { text: 'O(1)', isCorrect: false },
+          ],
+        },
+        {
+          text: '¿Qué principio de SOLID establece que los módulos de alto nivel no deben depender de módulos de bajo nivel, sino de abstracciones?',
+          explanation: 'El Principio de Inversión de Dependencias (Dependency Inversion Principle - DIP).',
+          points: 15,
+          options: [
+            { text: 'Inversión de Dependencias (DIP)', isCorrect: true },
+            { text: 'Responsabilidad Única (SRP)', isCorrect: false },
+            { text: 'Segregación de Interfaces (ISP)', isCorrect: false },
+            { text: 'Sustitución de Liskov (LSP)', isCorrect: false },
+          ],
+        },
+        {
+          text: 'En bases de datos relacionales, ¿qué propiedad de ACID asegura que una transacción se complete en su totalidad o se revierta sin efectos parciales?',
+          explanation: 'La Atomicidad (Atomicity) garantiza el principio de todo o nada en una transacción.',
+          points: 15,
+          options: [
+            { text: 'Atomicidad (Atomicity)', isCorrect: true },
+            { text: 'Consistencia (Consistency)', isCorrect: false },
+            { text: 'Aislamiento (Isolation)', isCorrect: false },
+            { text: 'Durabilidad (Durability)', isCorrect: false },
+          ],
+        },
+        {
+          text: 'En JavaScript moderno, ¿cuál es la diferencia clave entre let y const frente a var en cuanto a su ámbito (scope)?',
+          explanation: 'let y const tienen ámbito de bloque ({ }), mientras que var tiene ámbito de función o global.',
+          points: 15,
+          options: [
+            { text: 'let y const tienen ámbito de bloque, mientras que var tiene ámbito de función', isCorrect: true },
+            { text: 'var no sufre de hoisting mientras que let y const sí', isCorrect: false },
+            { text: 'const permite reasignar tipos primitivos pero no arrays', isCorrect: false },
+            { text: 'No existe ninguna diferencia en runtime moderno', isCorrect: false },
+          ],
+        },
+      ],
+    },
+
+    // 7. QUIZ ADMIN: INGLES
+    {
+      id: 'quiz-admin-ing-01',
+      title: 'Trivia Exclusiva Admin: Advanced English & Idiomatic Mastery',
+      description: 'Evaluación exclusiva para administradores sobre gramática de nivel C1/C2 y expresiones idiomáticas.',
+      area: CulturalArea.ingles,
+      difficulty: DifficultyLevel.avanzado,
+      timeLimit: 10,
+      passingScore: 75,
+      categoryId: catIngles.id,
+      isAdminOnly: true,
+      questions: [
+        {
+          text: 'What is the precise meaning of the common English idiom "to bite the bullet"?',
+          explanation: '"To bite the bullet" means to endure an inevitable, painful or grim situation with determination.',
+          points: 15,
+          options: [
+            { text: 'To face an inevitable, difficult situation with courage', isCorrect: true },
+            { text: 'To act hastily without calculating future consequences', isCorrect: false },
+            { text: 'To withdraw completely from an ongoing competition', isCorrect: false },
+            { text: 'To accept military orders without questioning', isCorrect: false },
+          ],
+        },
+        {
+          text: 'Complete with the grammatically correct inverted conditional: "_______ you require further assistance, please contact the support desk immediately."',
+          explanation: '"Should you require" is the formal inverted form of "If you should require".',
+          points: 15,
+          options: [
+            { text: 'Should', isCorrect: true },
+            { text: 'Were', isCorrect: false },
+            { text: 'Had', isCorrect: false },
+            { text: 'Would', isCorrect: false },
+          ],
+        },
+        {
+          text: 'Which of the following words is the closest antonym to "ephemeral"?',
+          explanation: 'Ephemeral means lasting for a very short time; enduring or permanent is its exact opposite.',
+          points: 15,
+          options: [
+            { text: 'Enduring', isCorrect: true },
+            { text: 'Fleeting', isCorrect: false },
+            { text: 'Transient', isCorrect: false },
+            { text: 'Spurious', isCorrect: false },
+          ],
+        },
+        {
+          text: 'Identify the sentence that correctly employs the subjunctive mood:',
+          explanation: 'The subjunctive mood uses the base form of the verb (be) in clauses expressing recommendation or requirement.',
+          points: 15,
+          options: [
+            { text: 'The director insisted that all members be present at the hearing.', isCorrect: true },
+            { text: 'The director insisted that all members are present at the hearing.', isCorrect: false },
+            { text: 'The director insisted that all members would be present at the hearing.', isCorrect: false },
+            { text: 'The director insisted that all members were present at the hearing.', isCorrect: false },
+          ],
+        },
+      ],
+    },
+
+    // 8. QUIZ ADMIN: TEOLOGIA
+    {
+      id: 'quiz-admin-teol-01',
+      title: 'Trivia Exclusiva Admin: Teología, Historia Bíblica y Filosofía',
+      description: 'Cuestionario exclusivo para administradores sobre lenguas bíblicas, concilios ecuménicos y teología sistemática.',
+      area: CulturalArea.teologia,
+      difficulty: DifficultyLevel.avanzado,
+      timeLimit: 12,
+      passingScore: 75,
+      categoryId: catTeol.id,
+      isAdminOnly: true,
+      questions: [
+        {
+          text: '¿En qué idiomas originales se escribieron predominantemente los libros canónicos del Antiguo y Nuevo Testamento?',
+          explanation: 'El Antiguo Testamento en hebreo clásico (con fragmentos en arameo) y el Nuevo Testamento en griego koiné.',
+          points: 15,
+          options: [
+            { text: 'Hebreo y Arameo (Antiguo) y Griego Koiné (Nuevo)', isCorrect: true },
+            { text: 'Latín clásico (Antiguo) y Griego ático (Nuevo)', isCorrect: false },
+            { text: 'Siríaco (Antiguo) y Copto antiguo (Nuevo)', isCorrect: false },
+            { text: 'Solo en Latín Vulgata', isCorrect: false },
+          ],
+        },
+        {
+          text: '¿Qué concilio ecuménico convocado en el año 325 d.C. definió la consustancialidad (homoousios) del Hijo con el Padre?',
+          explanation: 'El Primer Concilio de Nicea, convocado bajo el emperador Constantino I.',
+          points: 15,
+          options: [
+            { text: 'Primer Concilio de Nicea (325 d.C.)', isCorrect: true },
+            { text: 'Concilio de Calcedonia (451 d.C.)', isCorrect: false },
+            { text: 'Concilio de Éfeso (431 d.C.)', isCorrect: false },
+            { text: 'Segundo Concilio de Constantinopla (553 d.C.)', isCorrect: false },
+          ],
+        },
+        {
+          text: '¿Quién fue el insigne teólogo y filósofo del siglo XIII autor de la obra magna "Summa Theologiae"?',
+          explanation: 'Santo Tomás de Aquino, Doctor Angélico y máximo exponente de la teología escolástica.',
+          points: 15,
+          options: [
+            { text: 'Santo Tomás de Aquino', isCorrect: true },
+            { text: 'San Agustín de Hipona', isCorrect: false },
+            { text: 'San Anselmo de Canterbury', isCorrect: false },
+            { text: 'Juan Duns Escoto', isCorrect: false },
+          ],
+        },
+        {
+          text: 'En la Reforma Protestante del siglo XVI, ¿cuál de las "Cinco Solas" postula que las Escrituras son la única norma infalible de fe y conducta?',
+          explanation: 'Sola Scriptura afirma la autoridad primordial y suficiente de la Biblia.',
+          points: 15,
+          options: [
+            { text: 'Sola Scriptura', isCorrect: true },
+            { text: 'Sola Fide', isCorrect: false },
+            { text: 'Sola Gratia', isCorrect: false },
+            { text: 'Soli Deo Gloria', isCorrect: false },
+          ],
+        },
+      ],
+    },
+
   ];
 
   for (const q of quizzesData) {
@@ -635,6 +890,7 @@ Traída de España a la ciudad de **Puebla** en el siglo XVI, la Talavera poblan
         title: q.title,
         description: q.description,
         area: q.area,
+        isAdminOnly: (q as any).isAdminOnly ?? false,
         difficulty: q.difficulty,
         timeLimit: q.timeLimit,
         passingScore: q.passingScore,

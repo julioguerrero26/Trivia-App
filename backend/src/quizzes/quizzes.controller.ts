@@ -1,7 +1,7 @@
 // src/quizzes/quizzes.controller.ts
 
 import {
-  Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards,
+  Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query, UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CulturalArea, DifficultyLevel, Role } from '@prisma/client';
@@ -40,15 +40,32 @@ export class QuizzesController {
     @Query('categoryId') categoryId?: string,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
+    @Headers('authorization') authHeader?: string,
   ) {
-    return this.quizzesService.findAll({ area, difficulty, categoryId, page, limit });
+    let isAdmin = false;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.split(' ')[1];
+        const payload: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+        if (payload?.role === 'administrador') isAdmin = true;
+      } catch {}
+    }
+    return this.quizzesService.findAll({ area, difficulty, categoryId, page, limit, isAdmin });
   }
 
   @Public()
   @Get(':id')
   @ApiOperation({ summary: 'Ver cuestionario con preguntas (público, sin revelar respuestas)' })
-  findOne(@Param('id') id: string) {
-    return this.quizzesService.findOne(id, false);
+  findOne(@Param('id') id: string, @Headers('authorization') authHeader?: string) {
+    let userRole = 'alumno';
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.split(' ')[1];
+        const payload: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+        if (payload?.role) userRole = payload.role;
+      } catch {}
+    }
+    return this.quizzesService.findOne(id, false, userRole);
   }
 
   @Get(':id/admin')

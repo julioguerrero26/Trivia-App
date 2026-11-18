@@ -27,8 +27,9 @@ export class LessonsService {
     onlyPublished?: boolean;
     page?: number;
     limit?: number;
+    isAdmin?: boolean;
   }) {
-    const { area, difficulty, categoryId, onlyPublished = true } = params;
+    const { area, difficulty, categoryId, onlyPublished = true, isAdmin = false } = params;
     const pageNum = Number.isInteger(Number(params.page)) && Number(params.page) > 0 ? Number(params.page) : 1;
     const limitNum = Number.isInteger(Number(params.limit)) && Number(params.limit) > 0 ? Number(params.limit) : 20;
     const skip = (pageNum - 1) * limitNum;
@@ -38,6 +39,7 @@ export class LessonsService {
       ...(difficulty && { difficulty }),
       ...(categoryId && { categoryId }),
       ...(onlyPublished && { isPublished: true }),
+      ...(!isAdmin && { isAdminOnly: false }),
     };
 
     const [lessons, total] = await Promise.all([

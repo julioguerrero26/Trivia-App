@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { Lesson, CulturalArea } from '../types';
-import { BookOpen, CheckCircle, ArrowLeft, Sparkles, Award } from 'lucide-react';
+import { BookOpen, CheckCircle, ArrowLeft, Sparkles, Award, Crown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface LessonsPageProps {
@@ -10,7 +10,8 @@ interface LessonsPageProps {
 }
 
 export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAuth }) => {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const isAdmin = user?.role === 'administrador';
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
@@ -127,6 +128,24 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
               {area}
             </button>
           ))}
+          {isAdmin && (
+            <>
+              {(['programacion', 'ingles', 'teologia'] as CulturalArea[]).map((area) => (
+                <button
+                  key={area}
+                  onClick={() => setFilterArea(area)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all flex items-center gap-1 ${
+                    filterArea === area
+                      ? 'bg-amber-600 text-white shadow-sm'
+                      : 'text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200'
+                  }`}
+                >
+                  <Crown className="w-3 h-3 text-amber-500" />
+                  <span>{area}</span>
+                </button>
+              ))}
+            </>
+          )}
         </div>
       </div>
 
@@ -147,9 +166,17 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
               className="bg-white rounded-2xl p-6 border border-surface-border shadow-subtle hover:shadow-card hover:border-lilac-300 transition-all cursor-pointer flex flex-col justify-between"
             >
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-lilac-100 text-lilac-800">
-                  {lesson.area}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-lilac-100 text-lilac-800">
+                    {lesson.area}
+                  </span>
+                  {lesson.isAdminOnly && (
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
+                      <Crown className="w-2.5 h-2.5 text-amber-600" />
+                      Admin
+                    </span>
+                  )}
+                </div>
                 <h3 className="text-base font-bold text-slate-900 mt-3 font-display">{lesson.title}</h3>
                 <p className="text-xs text-slate-500 mt-2 line-clamp-3 leading-relaxed">
                   {lesson.summary || lesson.content.substring(0, 110) + '...'}

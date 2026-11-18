@@ -20,6 +20,9 @@ describe('QuizzesService', () => {
       category: {
         findUnique: jest.fn(),
       },
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'user-1', role: 'alumno' }),
+      },
       result: {
         create: jest.fn(),
       },

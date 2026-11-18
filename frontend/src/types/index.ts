@@ -1,5 +1,12 @@
 export type Role = 'alumno' | 'maestro' | 'administrador';
-export type CulturalArea = 'historia' | 'tradiciones' | 'gastronomia' | 'arte';
+export type CulturalArea =
+  | 'historia'
+  | 'tradiciones'
+  | 'gastronomia'
+  | 'arte'
+  | 'programacion'
+  | 'ingles'
+  | 'teologia';
 export type DifficultyLevel = 'basico' | 'intermedio' | 'avanzado';
 
 export interface User {
@@ -23,6 +30,7 @@ export interface Category {
   area: CulturalArea;
   description: string;
   imageUrl?: string;
+  isAdminOnly?: boolean;
   _count?: {
     lessons: number;
     activities: number;
@@ -38,6 +46,7 @@ export interface Lesson {
   area: CulturalArea;
   difficulty: DifficultyLevel;
   isPublished: boolean;
+  isAdminOnly?: boolean;
   orderIndex: number;
   categoryId: string;
   category?: { id: string; name: string; area: CulturalArea };
@@ -67,6 +76,7 @@ export interface Quiz {
   timeLimit?: number;
   passingScore: number;
   isPublished: boolean;
+  isAdminOnly?: boolean;
   categoryId: string;
   category?: { id: string; name: string };
   questions?: Question[];
