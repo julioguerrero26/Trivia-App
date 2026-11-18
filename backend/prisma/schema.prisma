@@ -1,0 +1,296 @@
+// ============================================================
+// Prisma Schema — Trivia App Educativa Cultural
+// Stack: PostgreSQL + Prisma ORM
+// Roles: alumno | maestro | administrador
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ────────────────────────────────────────────────
+
+enum Role {
+  alumno
+  maestro
+  administrador
+}
+
+enum CulturalArea {
+  historia
+  tradiciones
+  gastronomia
+  arte
+}
+
+enum ActivityType {
+  lectura      // Lección/lectura de contenido
+  cuestionario // Quiz con preguntas y opciones
+  actividad    // Actividad interactiva general
+}
+
+enum DifficultyLevel {
+  basico
+  intermedio
+  avanzado
+}
+
+// ── Modelo: Usuario ──────────────────────────────────────
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  username     String   @unique
+  password     String
+  firstName    String
+  lastName     String
+  role         Role     @default(alumno)
+  isActive     Boolean  @default(true)
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relaciones
+  progress     Progress?
+  results      Result[]
+  quizzes      Quiz[]       @relation("QuizCreatedBy")  // maestro/admin crea quizzes
+
+  @@map("users")
+}
+
+// ── Modelo: Categoría Cultural ───────────────────────────
+
+model Category {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  area        CulturalArea
+  description String
+  imageUrl    String?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relaciones
+  lessons     Lesson[]
+  activities  Activity[]
+  quizzes     Quiz[]
+
+  @@map("categories")
+}
+
+// ── Modelo: Lección (contenido cultural) ─────────────────
+
+model Lesson {
+  id          String       @id @default(uuid())
+  title       String
+  content     String       @db.Text
+  summary     String?
+  imageUrl    String?
+  videoUrl    String?
+  area        CulturalArea
+  difficulty  DifficultyLevel @default(basico)
+  isPublished Boolean      @default(false)
+  orderIndex  Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relaciones
+  categoryId  String
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  activities  Activity[]
+
+  @@map("lessons")
+}
+
+// ── Modelo: Actividad Educativa ───────────────────────────
+
+model Activity {
+  id           String       @id @default(uuid())
+  title        String
+  description  String
+  instructions String       @db.Text
+  type         ActivityType @default(actividad)
+  area         CulturalArea
+  difficulty   DifficultyLevel @default(basico)
+  maxScore     Int          @default(100)
+  isPublished  Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  // Relaciones
+  categoryId   String
+  category     Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  lessonId     String?
+  lesson       Lesson?      @relation(fields: [lessonId], references: [id])
+  results      Result[]
+
+  @@map("activities")
+}
+
+// ── Modelo: Cuestionario (Quiz) ───────────────────────────
+
+model Quiz {
+  id           String       @id @default(uuid())
+  title        String
+  description  String
+  area         CulturalArea
+  difficulty   DifficultyLevel @default(basico)
+  timeLimit    Int?         // en minutos, null = sin límite
+  passingScore Int          @default(60) // porcentaje mínimo para aprobar
+  isPublished  Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  // Relaciones
+  categoryId   String
+  category     Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdById  String
+  createdBy    User         @relation("QuizCreatedBy", fields: [createdById], references: [id])
+  questions    Question[]
+  results      Result[]
+
+  @@map("quizzes")
+}
+
+// ── Modelo: Pregunta ──────────────────────────────────────
+
+model Question {
+  id           String   @id @default(uuid())
+  text         String   @db.Text
+  imageUrl     String?
+  explanation  String?  @db.Text // retroalimentación al responder
+  orderIndex   Int      @default(0)
+  points       Int      @default(10)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relaciones
+  quizId       String
+  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options      Answer[]
+  userAnswers  UserAnswer[]
+
+  @@map("questions")
+}
+
+// ── Modelo: Opción de Respuesta ───────────────────────────
+
+model Answer {
+  id          String   @id @default(uuid())
+  text        String
+  isCorrect   Boolean  @default(false)
+  orderIndex  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  // Relaciones
+  questionId  String
+  question    Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userAnswers UserAnswer[]
+
+  @@map("answers")
+}
+
+// ── Modelo: Resultado (actividad o quiz) ─────────────────
+
+model Result {
+  id              String   @id @default(uuid())
+  score           Int      // puntaje obtenido
+  maxScore        Int      // puntaje máximo posible
+  percentage      Float    // porcentaje de aciertos
+  correctAnswers  Int      @default(0)
+  wrongAnswers    Int      @default(0)
+  timeTaken       Int?     // segundos que tardó
+  passed          Boolean  @default(false)
+  completedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  // Relaciones
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId          String?
+  quiz            Quiz?    @relation(fields: [quizId], references: [id])
+  activityId      String?
+  activity        Activity? @relation(fields: [activityId], references: [id])
+  userAnswers     UserAnswer[]
+
+  @@map("results")
+}
+
+// ── Modelo: Respuesta del usuario en un intento ──────────
+
+model UserAnswer {
+  id          String   @id @default(uuid())
+  isCorrect   Boolean
+  createdAt   DateTime @default(now())
+
+  // Relaciones
+  resultId    String
+  result      Result   @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  questionId  String
+  question    Question @relation(fields: [questionId], references: [id])
+  answerId    String
+  answer      Answer   @relation(fields: [answerId], references: [id])
+
+  @@map("user_answers")
+}
+
+// ── Modelo: Progreso del Usuario (gamificación) ───────────
+
+model Progress {
+  id              String   @id @default(uuid())
+  totalPoints     Int      @default(0)
+  currentLevel    Int      @default(1)
+  currentStreak   Int      @default(0)  // racha de días
+  longestStreak   Int      @default(0)
+  lessonsRead     Int      @default(0)
+  quizzesCompleted Int     @default(0)
+  activitiesDone  Int      @default(0)
+  lastActivityAt  DateTime?
+  updatedAt       DateTime @updatedAt
+
+  // Relaciones
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badges          UserBadge[]
+
+  @@map("progress")
+}
+
+// ── Modelo: Insignia (Badge) ──────────────────────────────
+
+model Badge {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String
+  imageUrl    String?
+  condition   String   // descripción de la condición para obtenerla
+  pointsReward Int     @default(0)
+  createdAt   DateTime @default(now())
+
+  // Relaciones
+  userBadges  UserBadge[]
+
+  @@map("badges")
+}
+
+// ── Modelo: Insignia asignada al usuario ─────────────────
+
+model UserBadge {
+  id          String   @id @default(uuid())
+  earnedAt    DateTime @default(now())
+
+  // Relaciones
+  progressId  String
+  progress    Progress @relation(fields: [progressId], references: [id], onDelete: Cascade)
+  badgeId     String
+  badge       Badge    @relation(fields: [badgeId], references: [id])
+
+  @@unique([progressId, badgeId])
+  @@map("user_badges")
+}
+

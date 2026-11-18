@@ -1,0 +1,169 @@
+import React, { useEffect, useState } from 'react';
+import { api } from '../services/api';
+import { Lesson, CulturalArea } from '../types';
+import { BookOpen, CheckCircle, ArrowLeft, Sparkles, Award } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+
+interface LessonsPageProps {
+  selectedArea?: CulturalArea | null;
+  onOpenAuth: () => void;
+}
+
+export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAuth }) => {
+  const { isAuthenticated } = useAuth();
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
+  const [filterArea, setFilterArea] = useState<string>(selectedArea || '');
+  const [readSuccess, setReadSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+    api.getLessons(filterArea ? { area: filterArea } : undefined)
+      .then((res) => setLessons(res.data || []))
+      .catch((err) => console.log('Error cargando lecciones:', err))
+      .finally(() => setLoading(false));
+  }, [filterArea]);
+
+  const handleMarkAsRead = async (lessonId: string) => {
+    if (!isAuthenticated) {
+      onOpenAuth();
+      return;
+    }
+
+    try {
+      const res = await api.markLessonAsRead(lessonId);
+      setReadSuccess(`¡Completado! Sumaste +${res.pointsEarned} puntos a tu perfil.`);
+      setTimeout(() => setReadSuccess(null), 4000);
+    } catch (err: any) {
+      setReadSuccess(err.message || 'Error al registrar lección');
+    }
+  };
+
+  if (activeLesson) {
+    return (
+      <div className="max-w-3xl mx-auto py-6 space-y-6">
+        <button
+          onClick={() => setActiveLesson(null)}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 transition"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Volver al listado</span>
+        </button>
+
+        <article className="bg-white rounded-3xl p-6 sm:p-10 border border-surface-border shadow-card space-y-6">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-lilac-100 text-lilac-800">
+              {activeLesson.area}
+            </span>
+            <span className="text-xs text-slate-400 capitalize font-medium">
+              Nivel: {activeLesson.difficulty}
+            </span>
+          </div>
+
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight font-display">
+            {activeLesson.title}
+          </h1>
+
+          {activeLesson.summary && (
+            <div className="p-4 bg-cobalt-50/70 rounded-2xl border border-cobalt-100 text-xs sm:text-sm text-cobalt-900 font-medium">
+              💡 <span className="font-bold">Resumen:</span> {activeLesson.summary}
+            </div>
+          )}
+
+          <div className="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line space-y-4">
+            {activeLesson.content}
+          </div>
+
+          {readSuccess && (
+            <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-emerald-600" />
+              <span>{readSuccess}</span>
+            </div>
+          )}
+
+          <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
+            <span className="text-xs text-slate-400 font-medium">¿Completaste la lectura?</span>
+            <button
+              onClick={() => handleMarkAsRead(activeLesson.id)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-cobalt-600 hover:bg-cobalt-700 active:scale-95 text-white text-xs font-bold rounded-xl shadow-subtle transition"
+            >
+              <CheckCircle className="w-4 h-4 text-lilac-200" />
+              <span>Marcar como Leída (+5 pts)</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 pb-20">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Lecciones Culturales</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Lecturas formativas de historia, arte, gastronomía y tradiciones antes de realizar evaluaciones
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button
+            onClick={() => setFilterArea('')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              filterArea === '' ? 'bg-cobalt-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Todas
+          </button>
+          {(['historia', 'tradiciones', 'gastronomia', 'arte'] as CulturalArea[]).map((area) => (
+            <button
+              key={area}
+              onClick={() => setFilterArea(area)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${
+                filterArea === area ? 'bg-cobalt-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {area}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="text-center py-16 text-slate-400 font-medium text-sm">Cargando lecciones...</div>
+      ) : lessons.length === 0 ? (
+        <div className="bg-white rounded-2xl p-12 text-center border border-surface-border shadow-subtle max-w-md mx-auto">
+          <BookOpen className="w-10 h-10 text-lilac-400 mx-auto mb-3" />
+          <h3 className="text-sm font-bold text-slate-800">No hay lecciones disponibles</h3>
+          <p className="text-xs text-slate-500 mt-1">Ejecuta el seed en el backend para poblar los temas de muestra.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {lessons.map((lesson) => (
+            <div
+              key={lesson.id}
+              onClick={() => setActiveLesson(lesson)}
+              className="bg-white rounded-2xl p-6 border border-surface-border shadow-subtle hover:shadow-card hover:border-lilac-300 transition-all cursor-pointer flex flex-col justify-between"
+            >
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-lilac-100 text-lilac-800">
+                  {lesson.area}
+                </span>
+                <h3 className="text-base font-bold text-slate-900 mt-3 font-display">{lesson.title}</h3>
+                <p className="text-xs text-slate-500 mt-2 line-clamp-3 leading-relaxed">
+                  {lesson.summary || lesson.content.substring(0, 110) + '...'}
+                </p>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-cobalt-600">
+                <span>Leer tema</span>
+                <Award className="w-4 h-4 text-lilac-600" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
