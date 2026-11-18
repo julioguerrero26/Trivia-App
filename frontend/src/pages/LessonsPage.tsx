@@ -130,7 +130,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
           ))}
           {isAdmin && (
             <>
-              {(['programacion', 'ingles', 'teologia'] as CulturalArea[]).map((area) => (
+              {(['programacion', 'ingles', 'teologia', 'medicina'] as CulturalArea[]).map((area) => (
                 <button
                   key={area}
                   onClick={() => setFilterArea(area)}

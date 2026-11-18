@@ -57,7 +57,7 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
           ))}
           {isAdmin && (
             <>
-              {(['programacion', 'ingles', 'teologia'] as CulturalArea[]).map((area) => (
+              {(['programacion', 'ingles', 'teologia', 'medicina'] as CulturalArea[]).map((area) => (
                 <button
                   key={area}
                   onClick={() => setFilterArea(area)}

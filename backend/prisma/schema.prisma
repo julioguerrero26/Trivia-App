@@ -29,6 +29,7 @@ enum CulturalArea {
   programacion
   ingles
   teologia
+  medicina
 }
 
 enum ActivityType {

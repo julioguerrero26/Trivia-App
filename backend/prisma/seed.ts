@@ -141,7 +141,19 @@ async function main() {
     },
   });
 
-  console.log('✅ 4 Categorías temáticas + 3 Categorías Admin listas');
+  const catMedicina = await prisma.category.upsert({
+    where: { name: 'Medicina y Ciencias de la Salud' },
+    update: { isAdminOnly: true },
+    create: {
+      name: 'Medicina y Ciencias de la Salud',
+      area: CulturalArea.medicina,
+      description: 'Módulo exclusivo Admin: Fisiología, farmacología clínica, anatomía y medicina interna.',
+      imageUrl: '/images/categories/medicina.jpg',
+      isAdminOnly: true,
+    },
+  });
+
+  console.log('✅ 4 Categorías temáticas + 4 Categorías Admin listas');
 
   // ── 3. Insignias del Sistema ──────────────────────────────────────────
   const badgesData = [
@@ -382,6 +394,18 @@ Traída de España a la ciudad de **Puebla** en el siglo XVI, la Talavera poblan
       categoryId: catTeol.id,
       isAdminOnly: true,
     },
+    // ADMIN ONLY: MEDICINA
+    {
+      id: 'lesson-admin-med-01',
+      title: 'Fisiología Cardiovascular, Farmacología y Neuroanatomía',
+      summary: 'Módulo Admin: Conducción cardíaca, farmacocinética, pares craneales y equilibrio ácido-base.',
+      content: 'Fisiología Cardíaca: El nodo sinoauricular (SA) inicia el potencial de acción cardíaco. Farmacocinética: La vida media (t1/2) determina el intervalo de dosificación. Neuroanatomía: El nervio vago (X par) rige la inervación parasimpática toracoabdominal. Equilibrio Ácido-Base: El bicarbonato y la pCO2 regulan el pH sanguíneo.',
+      area: CulturalArea.medicina,
+      difficulty: DifficultyLevel.avanzado,
+      orderIndex: 1,
+      categoryId: catMedicina.id,
+      isAdminOnly: true,
+    },
   ];
 
   for (const l of lessonsData) {
@@ -421,7 +445,7 @@ Traída de España a la ciudad de **Puebla** en el siglo XVI, la Talavera poblan
   await prisma.question.deleteMany();
   await prisma.quiz.deleteMany({
     where: {
-      id: { in: ['quiz-hist-01', 'quiz-hist-02', 'quiz-trad-01', 'quiz-gastro-01', 'quiz-arte-01', 'quiz-admin-prog-01', 'quiz-admin-ing-01', 'quiz-admin-teol-01'] },
+      id: { in: ['quiz-hist-01', 'quiz-hist-02', 'quiz-trad-01', 'quiz-gastro-01', 'quiz-arte-01', 'quiz-admin-prog-01', 'quiz-admin-ing-01', 'quiz-admin-teol-01', 'quiz-admin-med-01'] },
     },
   });
 
@@ -876,6 +900,76 @@ Traída de España a la ciudad de **Puebla** en el siglo XVI, la Talavera poblan
             { text: 'Sola Fide', isCorrect: false },
             { text: 'Sola Gratia', isCorrect: false },
             { text: 'Soli Deo Gloria', isCorrect: false },
+          ],
+        },
+      ],
+    },
+
+    // 9. QUIZ ADMIN: MEDICINA (5 PREGUNTAS)
+    {
+      id: 'quiz-admin-med-01',
+      title: 'Trivia Exclusiva Admin: Medicina, Farmacología y Ciencias Clínicas',
+      description: 'Evaluación de 5 preguntas sobre fisiología cardiovascular, farmacocinética y neuroanatomía.',
+      area: CulturalArea.medicina,
+      difficulty: DifficultyLevel.avanzado,
+      timeLimit: 15,
+      passingScore: 80,
+      categoryId: catMedicina.id,
+      isAdminOnly: true,
+      questions: [
+        {
+          text: '¿Cuál es el marcapasos fisiológico natural del corazón humano responsable de originar el impulso eléctrico cardíaco?',
+          explanation: 'El nodo sinoauricular (nodo SA), ubicado en la pared de la aurícula derecha, posee la mayor frecuencia intrínseca de despolarización.',
+          points: 20,
+          options: [
+            { text: 'Nodo Sinoauricular (Nodo SA)', isCorrect: true },
+            { text: 'Nodo Auriculoventricular (Nodo AV)', isCorrect: false },
+            { text: 'Haz de His', isCorrect: false },
+            { text: 'Fibras de Purkinje', isCorrect: false },
+          ],
+        },
+        {
+          text: 'En farmacología clínica, ¿qué parámetro describe el tiempo necesario para que la concentración plasmática de un fármaco disminuya en un 50%?',
+          explanation: 'La vida media de eliminación (t1/2) es fundamental para determinar el intervalo de dosificación y el tiempo para alcanzar el estado de equilibrio estacionario.',
+          points: 20,
+          options: [
+            { text: 'Vida media de eliminación (t1/2)', isCorrect: true },
+            { text: 'Biodisponibilidad (F)', isCorrect: false },
+            { text: 'Volumen de distribución (Vd)', isCorrect: false },
+            { text: 'Aclaramiento renal (Cl)', isCorrect: false },
+          ],
+        },
+        {
+          text: '¿Cuál de los siguientes pares craneales provee la inervación parasimpática principal a las vísceras torácicas y a la mayor parte del tracto digestivo?',
+          explanation: 'El nervio vago (X par craneal) es el principal componente del sistema nervioso parasimpático que inerva corazón, pulmones y tracto digestivo hasta el colon transverso.',
+          points: 20,
+          options: [
+            { text: 'Nervio Vago (Par Craneal X)', isCorrect: true },
+            { text: 'Nervio Glosofaríngeo (Par Craneal IX)', isCorrect: false },
+            { text: 'Nervio Trigémino (Par Craneal V)', isCorrect: false },
+            { text: 'Nervio Hipogloso (Par Craneal XII)', isCorrect: false },
+          ],
+        },
+        {
+          text: 'En gasometría arterial, ¿qué alteración del equilibrio ácido-base se caracteriza primariamente por una disminución del bicarbonato plasmático (HCO3-) con pH bajo?',
+          explanation: 'La acidosis metabólica se define por una concentración de HCO3- sérico disminuida (< 22 mEq/L) y un pH arterial bajo (< 7.35).',
+          points: 20,
+          options: [
+            { text: 'Acidosis metabólica', isCorrect: true },
+            { text: 'Acidosis respiratoria', isCorrect: false },
+            { text: 'Alcalosis metabólica', isCorrect: false },
+            { text: 'Alcalosis respiratoria', isCorrect: false },
+          ],
+        },
+        {
+          text: '¿Cuál es la proteína plasmática más abundante sintetizada por el hígado, responsable de mantener la presión oncótica coloidosmótica intravascular?',
+          explanation: 'La albúmina representa aproximadamente el 50-60% de las proteínas plasmáticas totales y es la principal responsable del mantenimiento de la presión oncótica.',
+          points: 20,
+          options: [
+            { text: 'Albúmina sérica', isCorrect: true },
+            { text: 'Fibrinógeno', isCorrect: false },
+            { text: 'Inmunoglobulina G (IgG)', isCorrect: false },
+            { text: 'Transferrina', isCorrect: false },
           ],
         },
       ],

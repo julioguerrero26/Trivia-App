@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { Category, CulturalArea } from '../types';
-import { Landmark, Sparkles, Utensils, Palette, ArrowRight, BookOpen, Trophy, Code2, Languages, BookMarked, Crown } from 'lucide-react';
+import { Landmark, Sparkles, Utensils, Palette, ArrowRight, BookOpen, Trophy, Code2, Languages, BookMarked, Crown, Stethoscope } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface HomePageProps {
@@ -107,6 +107,18 @@ const AREA_META: Record<
     badgeStyle: 'bg-rose-100 text-rose-900 border-rose-300',
     buttonColor: 'text-rose-800 hover:text-rose-950',
     desc: 'Lenguas bíblicas clásicas, primeros concilios ecuménicos, doctrina escolástica y filosofía.',
+  },
+  medicina: {
+    title: 'Medicina y Ciencias Clínicas',
+    tag: '👑 Exclusivo Admin',
+    icon: Stethoscope,
+    cardBorder: 'border-teal-200 hover:border-teal-500 hover:shadow-teal-500/10',
+    cardBg: 'bg-gradient-to-b from-teal-50/90 to-white',
+    iconBg: 'bg-teal-700',
+    iconColor: 'text-white',
+    badgeStyle: 'bg-teal-100 text-teal-900 border-teal-300',
+    buttonColor: 'text-teal-800 hover:text-teal-950',
+    desc: 'Fisiología cardiovascular, farmacología clínica, neuroanatomía y equilibrio ácido-base.',
   },
 };
 
@@ -253,16 +265,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate }) 
                 <span>Panel Especial: Privilegios de Administrador</span>
               </div>
               <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <span>Trivias de Programación, Inglés y Teología</span>
+                <span>Trivias de Programación, Inglés, Teología y Medicina</span>
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Módulos de especialidad técnica y humanista con acceso exclusivo para tu rol de administrador.
+                Módulos de especialidad técnica, médica y humanista con acceso exclusivo para tu rol de administrador.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {(['programacion', 'ingles', 'teologia'] as CulturalArea[]).map((areaKey) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {(['programacion', 'ingles', 'teologia', 'medicina'] as CulturalArea[]).map((areaKey) => {
               const meta = AREA_META[areaKey];
               const Icon = meta.icon;
               const categoryData = categories.find((c) => c.area === areaKey);

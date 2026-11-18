@@ -6,7 +6,8 @@ export type CulturalArea =
   | 'arte'
   | 'programacion'
   | 'ingles'
-  | 'teologia';
+  | 'teologia'
+  | 'medicina';
 export type DifficultyLevel = 'basico' | 'intermedio' | 'avanzado';
 
 export interface User {

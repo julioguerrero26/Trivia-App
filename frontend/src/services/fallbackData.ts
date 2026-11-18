@@ -53,6 +53,14 @@ export const FALLBACK_CATEGORIES: Category[] = [
     isAdminOnly: true,
     _count: { lessons: 1, activities: 0, quizzes: 1 },
   },
+  {
+    id: 'cat-medicina',
+    name: 'Medicina y Ciencias Clínicas',
+    area: 'medicina',
+    description: 'Exclusivo Admin: Fisiología, farmacología clínica, neuroanatomía y equilibrio ácido-base.',
+    isAdminOnly: true,
+    _count: { lessons: 1, activities: 0, quizzes: 1 },
+  },
 ];
 
 export const FALLBACK_LESSONS: Lesson[] = [
@@ -291,6 +299,30 @@ Santo Tomás de Aquino integró la filosofía aristotélica con la doctrina cris
     isAdminOnly: true,
     orderIndex: 1,
     categoryId: 'cat-teologia',
+  },
+  {
+    id: 'lesson-admin-med-01',
+    title: 'Fisiología Cardiovascular, Farmacología y Neuroanatomía',
+    summary: 'Módulo Exclusivo Admin: Conducción cardíaca, farmacocinética, pares craneales y equilibrio ácido-base.',
+    content: `### Fisiología Cardíaca y Automatismo
+El nodo sinoauricular (nodo SA) actúa como el marcapasos primario del corazón gracias a su rápida despolarización espontánea diastólica mediante los canales de corriente "funny" (If).
+
+### Principios de Farmacocinética Clínica
+- Vida Media de Eliminación (t1/2): Tiempo que toma reducir al 50% la concentración plasmática.
+- Volumen de Distribución (Vd): Grado de dispersión del fármaco en los compartimentos orgánicos.
+- Estado Estacionario (Steady State): Se alcanza habitualmente tras 4 a 5 vidas medias de dosificación constante.
+
+### Neuroanatomía y Regulación Parasimpática
+El nervio vago (X par craneal) rige la principal inervación parasimpática de las vísceras torácicas (disminución de la frecuencia cardíaca, broncoconstricción) y de la mayor parte del tracto digestivo.
+
+### Regulación del Equilibrio Ácido-Base
+El tampón bicarbonato/ácido carbónico y la regulación respiratoria (pCO2) junto con la renal (HCO3-) preservan el pH arterial dentro del rango fisiológico normal de 7.35 a 7.45.`,
+    area: 'medicina',
+    difficulty: 'avanzado',
+    isPublished: true,
+    isAdminOnly: true,
+    orderIndex: 1,
+    categoryId: 'cat-medicina',
   },
 ];
 
@@ -620,6 +652,85 @@ export const FALLBACK_QUIZZES: Quiz[] = [
           { id: 'qt3-b', text: 'San Agustín de Hipona', isCorrect: false },
           { id: 'qt3-c', text: 'San Anselmo de Canterbury', isCorrect: false },
           { id: 'qt3-d', text: 'Guillermo de Ockham', isCorrect: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'quiz-admin-med-01',
+    title: 'Trivia Exclusiva Admin: Medicina, Farmacología y Ciencias Clínicas',
+    description: 'Evaluación exclusiva para administradores de 5 preguntas sobre fisiología, farmacología clínica y neuroanatomía.',
+    area: 'medicina',
+    difficulty: 'avanzado',
+    timeLimit: 15,
+    passingScore: 80,
+    isPublished: true,
+    isAdminOnly: true,
+    categoryId: 'cat-medicina',
+    questions: [
+      {
+        id: 'qmed-1',
+        text: '¿Cuál es el marcapasos fisiológico natural del corazón humano responsable de originar el impulso eléctrico cardíaco?',
+        explanation: 'El nodo sinoauricular (nodo SA), ubicado en la pared de la aurícula derecha, posee la mayor frecuencia intrínseca de despolarización.',
+        orderIndex: 1,
+        points: 20,
+        options: [
+          { id: 'qm1-a', text: 'Nodo Sinoauricular (Nodo SA)', isCorrect: true },
+          { id: 'qm1-b', text: 'Nodo Auriculoventricular (Nodo AV)', isCorrect: false },
+          { id: 'qm1-c', text: 'Haz de His', isCorrect: false },
+          { id: 'qm1-d', text: 'Fibras de Purkinje', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qmed-2',
+        text: 'En farmacología clínica, ¿qué parámetro describe el tiempo necesario para que la concentración plasmática de un fármaco disminuya en un 50%?',
+        explanation: 'La vida media de eliminación (t1/2) es fundamental para determinar el intervalo de dosificación y el tiempo para alcanzar el estado de equilibrio estacionario.',
+        orderIndex: 2,
+        points: 20,
+        options: [
+          { id: 'qm2-a', text: 'Vida media de eliminación (t1/2)', isCorrect: true },
+          { id: 'qm2-b', text: 'Biodisponibilidad (F)', isCorrect: false },
+          { id: 'qm2-c', text: 'Volumen de distribución (Vd)', isCorrect: false },
+          { id: 'qm2-d', text: 'Aclaramiento renal (Cl)', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qmed-3',
+        text: '¿Cuál de los siguientes pares craneales provee la inervación parasimpática principal a las vísceras torácicas y a la mayor parte del tracto digestivo?',
+        explanation: 'El nervio vago (X par craneal) es el principal componente del sistema nervioso parasimpático que inerva corazón, pulmones y tracto digestivo.',
+        orderIndex: 3,
+        points: 20,
+        options: [
+          { id: 'qm3-a', text: 'Nervio Vago (Par Craneal X)', isCorrect: true },
+          { id: 'qm3-b', text: 'Nervio Glosofaríngeo (Par Craneal IX)', isCorrect: false },
+          { id: 'qm3-c', text: 'Nervio Trigémino (Par Craneal V)', isCorrect: false },
+          { id: 'qm3-d', text: 'Nervio Hipogloso (Par Craneal XII)', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qmed-4',
+        text: 'En gasometría arterial, ¿qué alteración del equilibrio ácido-base se caracteriza primariamente por una disminución del bicarbonato plasmático (HCO3-) con pH bajo?',
+        explanation: 'La acidosis metabólica se define por una concentración de HCO3- sérico disminuida (< 22 mEq/L) y un pH arterial bajo (< 7.35).',
+        orderIndex: 4,
+        points: 20,
+        options: [
+          { id: 'qm4-a', text: 'Acidosis metabólica', isCorrect: true },
+          { id: 'qm4-b', text: 'Acidosis respiratoria', isCorrect: false },
+          { id: 'qm4-c', text: 'Alcalosis metabólica', isCorrect: false },
+          { id: 'qm4-d', text: 'Alcalosis respiratoria', isCorrect: false },
+        ],
+      },
+      {
+        id: 'qmed-5',
+        text: '¿Cuál es la proteína plasmática más abundante sintetizada por el hígado, responsable de mantener la presión oncótica coloidosmótica intravascular?',
+        explanation: 'La albúmina representa aproximadamente el 50-60% de las proteínas plasmáticas totales y es la principal responsable del mantenimiento de la presión oncótica.',
+        orderIndex: 5,
+        points: 20,
+        options: [
+          { id: 'qm5-a', text: 'Albúmina sérica', isCorrect: true },
+          { id: 'qm5-b', text: 'Fibrinógeno', isCorrect: false },
+          { id: 'qm5-c', text: 'Inmunoglobulina G (IgG)', isCorrect: false },
+          { id: 'qm5-d', text: 'Transferrina', isCorrect: false },
         ],
       },
     ],
