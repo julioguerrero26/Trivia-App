@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { BookOpen, Trophy, LogIn, LogOut, Award, Shield } from 'lucide-react';
 import { Quetzalcoatl } from './Quetzalcoatl';
+import { MexicanRibbon } from './MexicanMotifs';
 
 interface NavbarProps {
   currentTab: string;
@@ -15,26 +16,27 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-ludika-line">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-6 min-h-[76px] flex flex-wrap items-center justify-between gap-3 py-3">
+      <MexicanRibbon />
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-6 min-h-[72px] flex flex-wrap items-center justify-between gap-3 py-2.5">
         {/* Brand / Logo */}
-        <div 
+        <div
           onClick={() => setCurrentTab('home')}
           className="flex items-center gap-3 cursor-pointer group select-none"
         >
-          <div className="w-10 h-10 rounded-full bg-ludika-primary text-white flex items-center justify-center group-hover:scale-105 transition-all">
-            <Quetzalcoatl className="w-9 h-9" />
+          <div className="w-11 h-11 rounded-full bg-ludika-rose border border-ludika-line flex items-center justify-center group-hover:scale-105 transition-all overflow-hidden p-0.5">
+            <Quetzalcoatl className="w-10" animated={false} mood="happy" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-                <span className="font-display font-bold text-xl text-ludika-plum tracking-tight">
+              <span className="font-display font-bold text-xl text-ludika-plum tracking-tight">
                 Ludika
               </span>
               <span className="text-[10px] font-semibold tracking-wide bg-ludika-rose text-ludika-primary border border-ludika-line px-2 py-0.5 rounded-full">
-                Hecho en México
+                México Vivo
               </span>
             </div>
-            <span className="hidden sm:block text-[11px] text-slate-500 font-medium -mt-0.5">
-              Aprende jugando
+            <span className="hidden sm:block text-[11px] text-ludika-mauve font-semibold -mt-0.5">
+              Aprende cultura mexicana jugando
             </span>
           </div>
         </div>
@@ -89,14 +91,24 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
               <span>Mi Progreso</span>
             </button>
           )}
-          {isAdmin && <button onClick={() => setCurrentTab('admin')} className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${currentTab === 'admin' ? 'bg-white text-ludika-primary' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}><Shield className="h-3.5 w-3.5"/><span>Administración</span></button>}
+          {isAdmin && (
+            <button
+              onClick={() => setCurrentTab('admin')}
+              className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+                currentTab === 'admin' ? 'bg-white text-ludika-primary' : 'text-white/80 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <Shield className="h-3.5 w-3.5" />
+              <span>Administración</span>
+            </button>
+          )}
         </nav>
 
         {/* User profile / Auth buttons */}
         <div className="flex items-center gap-3">
           {isAuthenticated ? (
             <div className="flex items-center gap-2.5">
-              <div 
+              <div
                 onClick={() => setCurrentTab('progress')}
                 className="cursor-pointer flex items-center gap-2 pl-2 pr-3 py-1 bg-ludika-soft/80 hover:bg-ludika-rose border border-ludika-line rounded-full text-xs font-medium text-slate-800 shadow-sm transition"
               >
@@ -109,7 +121,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
                 </span>
               </div>
               <button
-                onClick={() => { logout(); setCurrentTab('home'); }}
+                onClick={() => {
+                  logout();
+                  setCurrentTab('home');
+                }}
                 title="Cerrar sesión"
                 className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition"
               >

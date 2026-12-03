@@ -10,6 +10,8 @@ import { ProgressPage } from './pages/ProgressPage';
 import { AdminPage } from './pages/AdminPage';
 import { CulturalArea } from './types';
 import { useAuth } from './context/AuthContext';
+import { QuetzalcoatlCompanion } from './components/Quetzalcoatl';
+import { GrecaDivider, MexicanRibbon } from './components/MexicanMotifs';
 
 export const MainContent: React.FC = () => {
   const { user } = useAuth();
@@ -29,7 +31,7 @@ export const MainContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFCF5]">
+    <div className="min-h-screen flex flex-col bg-[#FFFCF5] bg-mexico-pattern">
       <Navbar
         currentTab={currentTab}
         setCurrentTab={(tab) => {
@@ -74,16 +76,26 @@ export const MainContent: React.FC = () => {
         {currentTab === 'admin' && user?.role === 'administrador' && <AdminPage />}
       </main>
 
-      <footer className="bg-ludika-rose/60 border-t border-ludika-line py-8 text-center text-xs text-slate-500 mt-12">
-        <div className="max-w-7xl mx-auto px-4 space-y-1">
-          <p className="font-semibold text-slate-700">
-            Ludika · Cultura mexicana para aprender jugando
+      <footer className="bg-ludika-rose/70 border-t border-ludika-line mt-12">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-6 pt-5 pb-7 text-center text-xs text-slate-600 space-y-3">
+          <GrecaDivider label="Orgullo y Raíces de México" />
+          <p className="font-semibold text-ludika-night">
+            Ludika · Cultura mexicana para aprender jugando con Quetzalcóatl
           </p>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-ludika-plum/80">
             Instituto Tecnológico Superior de Poza Rica (ITSPR) · React + NestJS + PostgreSQL
           </p>
         </div>
+        <MexicanRibbon />
       </footer>
+
+      <QuetzalcoatlCompanion
+        currentTab={currentTab}
+        onNavigate={(tab) => {
+          setSelectedArea(null);
+          setCurrentTab(tab as any);
+        }}
+      />
 
       <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
     </div>

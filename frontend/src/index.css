@@ -11,6 +11,8 @@
     --ludika-rose: #F5E9D2;
     --ludika-mauve: #C66A45;
     --ludika-line: #E7D9BD;
+    --ludika-gold: #E4A447;
+    --ludika-rosa: #C83E6B;
   }
 
   body {
@@ -74,4 +76,109 @@ a {
   background-color: #FFFCF5;
   color: #176B55;
   border: 1px solid #E7D9BD;
+}
+
+/* ── Animaciones Mexicanas y de Quetzalcóatl ──────────────── */
+@keyframes quetzal-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1deg);
+  }
+}
+
+@keyframes quetzal-hop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  25% {
+    transform: translateY(-16px) scale(1.06) rotate(-3deg);
+  }
+  55% {
+    transform: translateY(2px) scale(0.97) rotate(2deg);
+  }
+  80% {
+    transform: translateY(-5px) scale(1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes quetzal-feather {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes sun-slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes papel-sway {
+  0%, 100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(6px);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.15) translateY(-6px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.7) translateY(-18px);
+  }
+}
+
+.animate-quetzal-float {
+  animation: quetzal-float 4.2s ease-in-out infinite;
+}
+
+.animate-quetzal-hop {
+  animation: quetzal-hop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-quetzal-feather {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: quetzal-feather 3.2s ease-in-out infinite;
+}
+
+.animate-sun-spin {
+  animation: sun-slow-spin 90s linear infinite;
+}
+
+.animate-papel-sway {
+  transform-origin: top center;
+  animation: papel-sway 4s ease-in-out infinite;
+}
+
+.animate-sparkle-pop {
+  animation: sparkle-pop 0.9s ease-out forwards;
+}
+
+/* Textura sutil de papel amate / barro */
+.bg-mexico-pattern {
+  background-image: radial-gradient(rgba(198, 106, 69, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(23, 107, 85, 0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: 0 0, 13px 13px;
 }

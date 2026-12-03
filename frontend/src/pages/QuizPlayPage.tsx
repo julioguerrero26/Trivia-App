@@ -3,12 +3,21 @@ import { api } from '../services/api';
 import { Quiz, SubmitQuizResponse } from '../types';
 import { Trophy, ArrowLeft, ArrowRight, Award, CheckCircle2, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { Quetzalcoatl } from '../components/Quetzalcoatl';
+import { getCulturalVisual } from '../components/MexicanMotifs';
 
 interface QuizPlayPageProps {
   quizId: string;
   onBack: () => void;
   onOpenAuth: () => void;
 }
+
+const CHEERS = [
+  '¡Excelente elección! Sigue avanzando.',
+  '¡Vas muy bien! México tiene grandes historias.',
+  '¡Ánimo! Cada respuesta suma sabiduría.',
+  '¡Así se hace! Quetzalcóatl confía en ti.',
+];
 
 export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOpenAuth }) => {
   const { isAuthenticated, user } = useAuth();
@@ -21,6 +30,10 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [startTime] = useState<number>(Date.now());
   const [error, setError] = useState<string | null>(null);
+
+  // Interactividad con Quetzalcóatl durante la trivia
+  const [mascotHop, setMascotHop] = useState(false);
+  const [cheerIdx, setCheerIdx] = useState(0);
 
   // ── Síntesis de Voz (Text-to-Speech) ─────────────────────
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -64,10 +77,9 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
 
     const utterance = new SpeechSynthesisUtterance(fullText);
     utterance.lang = lang;
-    utterance.rate = 0.95;
+    utterance.rate = 1.15;
     utterance.pitch = 1.0;
 
-    // Seleccionar una voz natural en el idioma deseado
     const voices = window.speechSynthesis.getVoices();
     const prefix = lang.slice(0, 2);
     const preferredVoice =
@@ -100,14 +112,12 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
     }
   };
 
-  // Limpieza al desmontar o salir
   useEffect(() => {
     return () => {
       stopSpeaking();
     };
   }, []);
 
-  // Al cambiar de pregunta, detener audio previo o reproducir si autoPlayVoice está activo
   useEffect(() => {
     stopSpeaking();
     if (autoPlayVoice && currentQuestion) {
@@ -125,6 +135,12 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
       .catch((err) => setError(err.message || 'Error al cargar el cuestionario'))
       .finally(() => setLoading(false));
   }, [quizId]);
+
+  const triggerMascotHop = () => {
+    setMascotHop(true);
+    setCheerIdx((prev) => (prev + 1) % CHEERS.length);
+    setTimeout(() => setMascotHop(false), 650);
+  };
 
   if (loading) {
     return <div className="py-20 text-center text-slate-400 font-medium">Cargando preguntas de la trivia...</div>;
@@ -146,6 +162,8 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
 
   const questions = quiz.questions || [];
   const currentQuestion = questions[currentIndex];
+  const hasSelectedCurrent = currentQuestion ? Boolean(selectedAnswers[currentQuestion.id]) : false;
+  const visual = !quiz.isAdminOnly ? getCulturalVisual(quiz.area, quiz.id) : null;
 
   const handleSelectOption = (questionId: string, answerId: string) => {
     if (result) return;
@@ -153,6 +171,7 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
       ...prev,
       [questionId]: answerId,
     }));
+    triggerMascotHop();
   };
 
   const handleSubmit = async () => {
@@ -191,24 +210,30 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
     return (
       <div className="max-w-xl mx-auto py-8">
         <div className="bg-white rounded-3xl p-8 sm:p-10 border-2 border-ludika-rose shadow-xl text-center">
-          <div
-            className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-5 ${
-              summary.passed ? 'bg-ludika-rose text-ludika-primary' : 'bg-amber-100 text-amber-700'
-            }`}
-          >
-            {summary.passed ? <Award className="w-8 h-8" /> : <Trophy className="w-8 h-8" />}
+          <div className="mx-auto w-36 mb-2">
+            <Quetzalcoatl
+              className="w-full"
+              mood={summary.passed ? 'excited' : 'encouraging'}
+              isHopping={mascotHop}
+              onClick={triggerMascotHop}
+              title="Haz clic para animar a Quetzalcóatl"
+            />
           </div>
 
           <span
             className={`inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider mb-2 ${
-              summary.passed ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'
+              summary.passed ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'
             }`}
           >
-            {summary.passed ? '¡Cuestionario Aprobado!' : 'Requiere Práctica'}
+            {summary.passed ? '¡Cuestionario Aprobado!' : '¡Sigue practicando con Quetzalcóatl!'}
           </span>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{quiz.title}</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">Resultados calculados por el motor de evaluación</p>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">{quiz.title}</h2>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            {summary.passed
+              ? '¡Gran dominio de nuestra cultura mexicana!'
+              : 'Cada intento te acerca más a dominar la historia y tradiciones de México.'}
+          </p>
 
           <div className="grid grid-cols-3 gap-3 my-8">
             <div className="bg-ludika-soft p-4 rounded-2xl border border-ludika-line">
@@ -257,7 +282,7 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
 
   // ── Vista de Pregunta Interactiva ─────────────────────────
   return (
-    <div className="max-w-2xl mx-auto py-6 space-y-6">
+    <div className="max-w-2xl mx-auto py-6 space-y-5">
       {/* Header del Quiz */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <button
@@ -292,10 +317,39 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
         </div>
       </div>
 
-      {/* Barra de progreso en cobalto y lila */}
+      {/* Compañero Quetzalcóatl interactivo + mini banner de tema */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-ludika-line bg-[#F8F1E2] px-4 py-2.5">
+        <div className="flex items-center gap-3">
+          <Quetzalcoatl
+            className="w-14 shrink-0"
+            mood={hasSelectedCurrent ? 'happy' : 'curious'}
+            isHopping={mascotHop}
+            isSpeaking={isSpeaking}
+            onClick={triggerMascotHop}
+            title="Haz clic para animar a Quetzalcóatl"
+          />
+          <div>
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-ludika-mauve">
+              Quetzalcóatl te acompaña
+            </span>
+            <p className="text-xs font-semibold text-ludika-night">
+              {hasSelectedCurrent ? CHEERS[cheerIdx] : 'Elige la respuesta que consideres correcta.'}
+            </p>
+          </div>
+        </div>
+        {visual && (
+          <img
+            src={visual.image}
+            alt={visual.alt}
+            className="hidden sm:block h-11 w-16 rounded-lg object-cover border border-ludika-line"
+          />
+        )}
+      </div>
+
+      {/* Barra de progreso */}
       <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-200">
         <div
-          className="bg-gradient-to-r from-ludika-primary to-ludika-primary h-full transition-all duration-300 rounded-full"
+          className="bg-gradient-to-r from-ludika-primary to-ludika-mauve h-full transition-all duration-300 rounded-full"
           style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
         />
       </div>
@@ -345,11 +399,10 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
             </span>
           </div>
 
-          {/* Opciones con selección estilizada en cobalto */}
           <div className="space-y-3 pt-2">
             {currentQuestion.options.map((option, optIdx) => {
               const isSelected = selectedAnswers[currentQuestion.id] === option.id;
-              const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
+              const letter = String.fromCharCode(65 + optIdx);
 
               return (
                 <button
@@ -388,7 +441,6 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
 
           {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
 
-          {/* Controles de navegación */}
           <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
             <button
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
