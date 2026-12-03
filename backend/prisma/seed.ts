@@ -104,7 +104,7 @@ async function main() {
     },
   });
 
-  
+
   const catProg = await prisma.category.upsert({
     where: { name: 'Programación y Software' },
     update: { isAdminOnly: true },

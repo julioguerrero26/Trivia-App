@@ -19,7 +19,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 @UseGuards(RolesGuard)
 @Controller('quizzes')
 export class QuizzesController {
-  constructor(private readonly quizzesService: QuizzesService) {}
+  constructor(private readonly quizzesService: QuizzesService) { }
 
   @Post()
   @Roles(Role.administrador, Role.maestro)
@@ -48,7 +48,7 @@ export class QuizzesController {
         const token = authHeader.split(' ')[1];
         const payload: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
         if (payload?.role === 'administrador') isAdmin = true;
-      } catch {}
+      } catch { }
     }
     return this.quizzesService.findAll({ area, difficulty, categoryId, page, limit, isAdmin });
   }
@@ -63,7 +63,7 @@ export class QuizzesController {
         const token = authHeader.split(' ')[1];
         const payload: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
         if (payload?.role) userRole = payload.role;
-      } catch {}
+      } catch { }
     }
     return this.quizzesService.findOne(id, false, userRole);
   }

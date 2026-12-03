@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { Lesson, CulturalArea } from '../types';
-import { BookOpen, CheckCircle, ArrowLeft, Sparkles, Award, Crown } from 'lucide-react';
+import { BookOpen, CheckCircle, ArrowLeft, Sparkles, Award, Crown, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface LessonsPageProps {
@@ -17,6 +17,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [filterArea, setFilterArea] = useState<string>(selectedArea || '');
   const [readSuccess, setReadSuccess] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     setLoading(true);
@@ -46,13 +47,13 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
       <div className="max-w-3xl mx-auto py-6 space-y-6">
         <button
           onClick={() => setActiveLesson(null)}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 transition"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ludika-primary hover:text-ludika-plum transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Volver al listado</span>
         </button>
 
-        <article className="bg-white rounded-3xl p-6 sm:p-10 border border-surface-border shadow-card space-y-6">
+        <article className="bg-white rounded-3xl p-6 sm:p-10 border border-ludika-line space-y-6">
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-lilac-100 text-lilac-800">
               {activeLesson.area}
@@ -62,7 +63,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight font-display">
+          <h1 className="text-3xl sm:text-4xl font-bold text-ludika-night leading-tight font-display">
             {activeLesson.title}
           </h1>
 
@@ -72,7 +73,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
             </div>
           )}
 
-          <div className="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line space-y-4">
+          <div className="text-ludika-plum text-base sm:text-lg leading-8 whitespace-pre-line space-y-4">
             {activeLesson.content}
           </div>
 
@@ -100,19 +101,21 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
 
   return (
     <div className="space-y-6 pb-20">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Lecciones Culturales</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Lecturas formativas de historia, arte, gastronomía y tradiciones antes de realizar evaluaciones
+          <h1 className="font-display text-3xl font-bold text-ludika-night tracking-tight">Lecciones culturales</h1>
+          <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
+            Lecturas breves para conocer las raíces, expresiones y sabores de México antes de poner a prueba tus conocimientos.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+
+        <div className="flex flex-wrap gap-1.5">
           <button
             onClick={() => setFilterArea('')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-              filterArea === '' ? 'bg-cobalt-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              filterArea === '' ? 'bg-ludika-primary text-white' : 'bg-ludika-soft text-ludika-plum hover:bg-ludika-rose'
             }`}
           >
             Todas
@@ -122,7 +125,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
               key={area}
               onClick={() => setFilterArea(area)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${
-                filterArea === area ? 'bg-cobalt-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              filterArea === area ? 'bg-ludika-primary text-white' : 'bg-ludika-soft text-ludika-plum hover:bg-ludika-rose'
               }`}
             >
               {area}
@@ -146,7 +149,9 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
               ))}
             </>
           )}
-        </div>
+          </div>
+          <label className="relative block w-full lg:max-w-xs"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Buscar una lección" className="w-full rounded-xl border-ludika-line pl-9 text-sm focus:border-ludika-primary focus:ring-ludika-primary"/></label>
+      </div>
       </div>
 
       {loading ? (
@@ -159,11 +164,11 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {lessons.map((lesson) => (
+          {lessons.filter((lesson) => `${lesson.title} ${lesson.summary || ''} ${lesson.area}`.toLowerCase().includes(search.toLowerCase())).map((lesson) => (
             <div
               key={lesson.id}
               onClick={() => setActiveLesson(lesson)}
-              className="bg-white rounded-2xl p-6 border border-surface-border shadow-subtle hover:shadow-card hover:border-lilac-300 transition-all cursor-pointer flex flex-col justify-between"
+              className="bg-white rounded-2xl p-6 border border-ludika-line hover:border-ludika-mauve transition-colors cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center gap-1.5">

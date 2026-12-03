@@ -329,6 +329,40 @@ class ApiService {
       ];
     }
   }
+
+  // ── Administración ───────────────────────────────────────
+  async adminUsers() { return this.request<{ data: any[]; meta: any }>('/users?limit=100'); }
+  async adminUpdateRole(id: string, role: string) {
+    return this.request(`/users/${id}/role`, { method: 'PATCH', body: JSON.stringify({ role }) });
+  }
+  async adminToggleUser(id: string) { return this.request(`/users/${id}/toggle-active`, { method: 'PATCH' }); }
+  async adminDeleteUser(id: string) { return this.request(`/users/${id}`, { method: 'DELETE' }); }
+  async adminResults() { return this.request<{ data: any[]; meta: any }>('/results?limit=100'); }
+  async adminCreateCategory(data: any) {
+    return this.request('/categories', { method: 'POST', body: JSON.stringify(data) });
+  }
+  async adminUpdateCategory(id: string, data: any) {
+    return this.request(`/categories/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
+  }
+  async adminDeleteCategory(id: string) { return this.request(`/categories/${id}`, { method: 'DELETE' }); }
+  async adminCreateLesson(data: any) {
+    return this.request('/lessons', { method: 'POST', body: JSON.stringify(data) });
+  }
+  async adminCreateQuiz(data: any) {
+    return this.request('/quizzes', { method: 'POST', body: JSON.stringify(data) });
+  }
+  async adminCreateQuestion(data: any) {
+    return this.request('/questions', { method: 'POST', body: JSON.stringify(data) });
+  }
+  async adminQuestions(quizId: string) { return this.request<any[]>(`/questions/by-quiz/${quizId}`); }
+  async adminDeleteQuestion(id: string) { return this.request(`/questions/${id}`, { method: 'DELETE' }); }
+  async adminPublish(kind: 'lessons' | 'quizzes', id: string, published: boolean) {
+    const action = published ? 'unpublish' : 'publish';
+    return this.request(`/${kind}/${id}/${action}`, { method: 'PATCH' });
+  }
+  async adminDeleteContent(kind: 'lessons' | 'quizzes', id: string) {
+    return this.request(`/${kind}/${id}`, { method: 'DELETE' });
+  }
 }
 
 export const api = new ApiService();

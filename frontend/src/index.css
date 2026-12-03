@@ -3,48 +3,75 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    background-color: #F8FAFC;
-    color: #0F172A;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  :root {
+    color-scheme: light;
+    --ludika-primary: #176B55;
+    --ludika-plum: #17483D;
+    --ludika-night: #202A24;
+    --ludika-rose: #F5E9D2;
+    --ludika-mauve: #C66A45;
+    --ludika-line: #E7D9BD;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  body {
+    background-color: #FFFCF5;
+    color: var(--ludika-night);
+    font-family: 'Instrument Sans', system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Bitter', Georgia, serif;
     letter-spacing: -0.02em;
   }
 }
 
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #F5E9D2;
+  color: #17483D;
+}
+
 /* Colores Cobalto y Lila Clave */
 .btn-cobalt {
-  background-color: #1d4ed8;
+  background-color: #176B55;
   color: #ffffff;
   transition: all 0.2s ease;
 }
+
 .btn-cobalt:hover {
-  background-color: #1e40af;
-  box-shadow: 0 4px 14px 0 rgba(29, 78, 216, 0.25);
+  background-color: #17483D;
+  box-shadow: 0 4px 14px 0 rgba(23, 107, 85, 0.18);
 }
 
 .btn-lilac {
-  background-color: #f5f3ff;
-  color: #6d28d9;
-  border: 1px solid #ddd6fe;
+  background-color: #FFFCF5;
+  color: #176B55;
+  border: 1px solid #E7D9BD;
   transition: all 0.2s ease;
 }
+
 .btn-lilac:hover {
-  background-color: #ede9fe;
-  color: #5b21b6;
+  background-color: #F5E9D2;
+  color: #17483D;
 }
 
 .badge-lilac {
-  background-color: #f3e8ff;
-  color: #7e22ce;
-  border: 1px solid #e9d5ff;
+  background-color: #F5E9D2;
+  color: #176B55;
+  border: 1px solid #E7D9BD;
 }
 
 .badge-cobalt {
-  background-color: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background-color: #FFFCF5;
+  color: #176B55;
+  border: 1px solid #E7D9BD;
 }

@@ -7,10 +7,13 @@ import { QuizzesPage } from './pages/QuizzesPage';
 import { QuizPlayPage } from './pages/QuizPlayPage';
 import { LessonsPage } from './pages/LessonsPage';
 import { ProgressPage } from './pages/ProgressPage';
+import { AdminPage } from './pages/AdminPage';
 import { CulturalArea } from './types';
+import { useAuth } from './context/AuthContext';
 
 export const MainContent: React.FC = () => {
-  const [currentTab, setCurrentTab] = useState<'home' | 'lessons' | 'quizzes' | 'progress' | 'quiz-play'>('home');
+  const { user } = useAuth();
+  const [currentTab, setCurrentTab] = useState<'home' | 'lessons' | 'quizzes' | 'progress' | 'quiz-play' | 'admin'>('home');
   const [selectedArea, setSelectedArea] = useState<CulturalArea | null>(null);
   const [activeQuizId, setActiveQuizId] = useState<string | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -26,7 +29,7 @@ export const MainContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-ground">
+    <div className="min-h-screen flex flex-col bg-[#FFFCF5]">
       <Navbar
         currentTab={currentTab}
         setCurrentTab={(tab) => {
@@ -36,11 +39,12 @@ export const MainContent: React.FC = () => {
         onOpenAuth={() => setIsAuthOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-5 sm:px-6 lg:px-8 pt-8">
         {currentTab === 'home' && (
           <HomePage
             onSelectArea={handleSelectArea}
             onNavigate={(tab) => setCurrentTab(tab as any)}
+            onSelectQuiz={handleSelectQuiz}
           />
         )}
 
@@ -67,12 +71,13 @@ export const MainContent: React.FC = () => {
         )}
 
         {currentTab === 'progress' && <ProgressPage />}
+        {currentTab === 'admin' && user?.role === 'administrador' && <AdminPage />}
       </main>
 
-      <footer className="bg-white border-t border-surface-border py-8 text-center text-xs text-slate-500 mt-12">
+      <footer className="bg-ludika-rose/60 border-t border-ludika-line py-8 text-center text-xs text-slate-500 mt-12">
         <div className="max-w-7xl mx-auto px-4 space-y-1">
           <p className="font-semibold text-slate-700">
-            Plataforma Web Educativa de Cultura General — Metodología de Ludificación
+            Ludika · Cultura mexicana para aprender jugando
           </p>
           <p className="text-[11px] text-slate-400">
             Instituto Tecnológico Superior de Poza Rica (ITSPR) · React + NestJS + PostgreSQL

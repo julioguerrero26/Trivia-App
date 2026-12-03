@@ -31,6 +31,7 @@ export interface Category {
   area: CulturalArea;
   description: string;
   imageUrl?: string;
+  isActive?: boolean;
   isAdminOnly?: boolean;
   _count?: {
     lessons: number;

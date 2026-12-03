@@ -11,11 +11,12 @@ interface QuizPlayPageProps {
 }
 
 export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOpenAuth }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const progressKey = `ludika_quiz_progress_${user?.id || 'guest'}_${quizId}`;
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [loading, setLoading] = useState(true);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const [currentIndex, setCurrentIndex] = useState(() => readQuizProgress(progressKey)?.currentIndex || 0);
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>(() => readQuizProgress(progressKey)?.selectedAnswers || {});
   const [result, setResult] = useState<SubmitQuizResponse | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [startTime] = useState<number>(Date.now());
@@ -24,6 +25,14 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
   // ── Síntesis de Voz (Text-to-Speech) ─────────────────────
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [autoPlayVoice, setAutoPlayVoice] = useState(false);
+
+  useEffect(() => {
+    if (result) {
+      localStorage.removeItem(progressKey);
+      return;
+    }
+    if (quiz) localStorage.setItem(progressKey, JSON.stringify({ quizId, currentIndex, selectedAnswers }));
+  }, [quiz, quizId, currentIndex, selectedAnswers, result, progressKey]);
 
   const stopSpeaking = () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -127,7 +136,7 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
         <p className="text-red-700 text-sm font-semibold">{error || 'Cuestionario no encontrado'}</p>
         <button
           onClick={onBack}
-          className="mt-4 px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl transition"
+          className="mt-4 px-5 py-2 bg-ludika-primary hover:bg-ludika-plum text-white text-xs font-bold rounded-xl transition"
         >
           Volver
         </button>
@@ -181,10 +190,10 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
     const { summary } = result;
     return (
       <div className="max-w-xl mx-auto py-8">
-        <div className="bg-white rounded-3xl p-8 sm:p-10 border-2 border-purple-100 shadow-xl text-center">
+        <div className="bg-white rounded-3xl p-8 sm:p-10 border-2 border-ludika-rose shadow-xl text-center">
           <div
             className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-5 ${
-              summary.passed ? 'bg-purple-100 text-purple-700' : 'bg-amber-100 text-amber-700'
+              summary.passed ? 'bg-ludika-rose text-ludika-primary' : 'bg-amber-100 text-amber-700'
             }`}
           >
             {summary.passed ? <Award className="w-8 h-8" /> : <Trophy className="w-8 h-8" />}
@@ -202,9 +211,9 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
           <p className="text-xs sm:text-sm text-slate-500 mt-1">Resultados calculados por el motor de evaluación</p>
 
           <div className="grid grid-cols-3 gap-3 my-8">
-            <div className="bg-blue-50 p-4 rounded-2xl border border-blue-200">
-              <span className="block text-2xl font-black text-blue-700">{summary.percentage}%</span>
-              <span className="text-[11px] text-blue-900 font-bold">Calificación</span>
+            <div className="bg-ludika-soft p-4 rounded-2xl border border-ludika-line">
+              <span className="block text-2xl font-black text-ludika-primary">{summary.percentage}%</span>
+              <span className="text-[11px] text-ludika-plum font-bold">Calificación</span>
             </div>
             <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
               <span className="block text-2xl font-black text-emerald-700">{summary.correctAnswers}</span>
@@ -216,9 +225,9 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
             </div>
           </div>
 
-          <div className="bg-purple-50 p-4 rounded-2xl border border-purple-200 text-purple-900 text-xs sm:text-sm font-semibold mb-8 flex items-center justify-center gap-2">
+          <div className="bg-ludika-soft p-4 rounded-2xl border border-ludika-line text-ludika-plum text-xs sm:text-sm font-semibold mb-8 flex items-center justify-center gap-2">
             <span>✨ Has acumulado</span>
-            <span className="text-blue-700 font-black text-base">+{summary.pointsEarned} puntos</span>
+            <span className="text-ludika-primary font-black text-base">+{summary.pointsEarned} puntos</span>
             <span>para tu nivel cultural.</span>
           </div>
 
@@ -236,7 +245,7 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
             </button>
             <button
               onClick={onBack}
-              className="px-6 py-2.5 bg-blue-700 hover:bg-blue-800 active:scale-95 text-white text-xs font-bold rounded-xl shadow-md shadow-blue-700/20 transition"
+              className="px-6 py-2.5 bg-ludika-primary hover:bg-ludika-plum active:scale-95 text-white text-xs font-bold rounded-xl shadow-md shadow-ludika-primary/20 transition"
             >
               Volver a Cuestionarios
             </button>
@@ -268,16 +277,16 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
             onClick={() => setAutoPlayVoice((prev) => !prev)}
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition ${
               autoPlayVoice
-                ? 'bg-purple-100 text-purple-900 border-purple-300 shadow-sm'
+                ? 'bg-ludika-rose text-ludika-plum border-ludika-mauve shadow-sm'
                 : 'bg-slate-100 text-slate-600 border-slate-200 hover:text-slate-900'
             }`}
             title={autoPlayVoice ? 'Desactivar lectura automática de preguntas' : 'Activar lectura automática al avanzar'}
           >
-            <Volume2 className="w-3.5 h-3.5 text-purple-700" />
+            <Volume2 className="w-3.5 h-3.5 text-ludika-primary" />
             <span>Auto-voz: {autoPlayVoice ? 'Activada' : 'Desactivada'}</span>
           </button>
 
-          <span className="text-xs font-bold text-blue-900 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+          <span className="text-xs font-bold text-ludika-plum bg-ludika-soft px-3 py-1 rounded-full border border-ludika-line">
             Pregunta {currentIndex + 1} de {questions.length}
           </span>
         </div>
@@ -286,14 +295,14 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
       {/* Barra de progreso en cobalto y lila */}
       <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-200">
         <div
-          className="bg-gradient-to-r from-blue-700 to-purple-600 h-full transition-all duration-300 rounded-full"
+          className="bg-gradient-to-r from-ludika-primary to-ludika-primary h-full transition-all duration-300 rounded-full"
           style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
         />
       </div>
 
       {/* Tarjeta de la Pregunta */}
       {currentQuestion && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-blue-100 shadow-md space-y-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-ludika-rose shadow-md space-y-6">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
@@ -303,7 +312,7 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition shadow-sm ${
                     isSpeaking
                       ? 'bg-rose-500 hover:bg-rose-600 text-white animate-pulse'
-                      : 'bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200'
+                      : 'bg-ludika-soft hover:bg-ludika-rose text-ludika-plum border border-ludika-line'
                   }`}
                   title={isSpeaking ? 'Detener lectura de voz' : 'Escuchar pregunta y opciones'}
                 >
@@ -314,13 +323,13 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
                     </>
                   ) : (
                     <>
-                      <Volume2 className="w-3.5 h-3.5 text-blue-700" />
+                      <Volume2 className="w-3.5 h-3.5 text-ludika-primary" />
                       <span>Escuchar pregunta</span>
                     </>
                   )}
                 </button>
                 {isSpeaking && (
-                  <span className="text-[11px] font-semibold text-purple-600 animate-pulse">
+                  <span className="text-[11px] font-semibold text-ludika-primary animate-pulse">
                     🔊 Leyendo en voz alta...
                   </span>
                 )}
@@ -331,7 +340,7 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
               </h2>
             </div>
 
-            <span className="shrink-0 px-2.5 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-lg border border-purple-200">
+            <span className="shrink-0 px-2.5 py-1 bg-ludika-rose text-ludika-plum text-xs font-bold rounded-lg border border-ludika-line">
               +{currentQuestion.points} pts
             </span>
           </div>
@@ -348,15 +357,15 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
                   onClick={() => handleSelectOption(currentQuestion.id, option.id)}
                   className={`w-full text-left p-4 rounded-2xl border-2 text-sm font-semibold transition-all flex items-center justify-between ${
                     isSelected
-                      ? 'bg-blue-50 border-blue-600 text-blue-950 shadow-sm'
-                      : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700'
+                      ? 'bg-ludika-soft border-ludika-primary text-ludika-night shadow-sm'
+                      : 'border-slate-200 hover:border-ludika-mauve hover:bg-slate-50 text-slate-700'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <span
                       className={`w-7 h-7 rounded-xl text-xs font-extrabold flex items-center justify-center transition-colors ${
                         isSelected
-                          ? 'bg-blue-700 text-white'
+                          ? 'bg-ludika-primary text-white'
                           : 'bg-slate-100 text-slate-600 border border-slate-200'
                       }`}
                     >
@@ -367,7 +376,7 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
 
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                      isSelected ? 'border-blue-600 bg-blue-600' : 'border-slate-300'
+                      isSelected ? 'border-ludika-primary bg-ludika-primary' : 'border-slate-300'
                     }`}
                   >
                     {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
@@ -392,7 +401,7 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
             {currentIndex < questions.length - 1 ? (
               <button
                 onClick={() => setCurrentIndex((prev) => prev + 1)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-blue-700 hover:bg-blue-800 active:scale-95 text-white text-xs font-bold rounded-xl shadow-md shadow-blue-700/20 transition-all"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-ludika-primary hover:bg-ludika-plum active:scale-95 text-white text-xs font-bold rounded-xl shadow-md shadow-ludika-primary/20 transition-all"
               >
                 <span>Siguiente</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -401,9 +410,9 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
               <button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-1.5 px-6 py-2.5 bg-purple-700 hover:bg-purple-800 active:scale-95 text-white text-xs font-bold rounded-xl shadow-md shadow-purple-700/20 transition-all disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 bg-ludika-primary hover:bg-ludika-plum active:scale-95 text-white text-xs font-bold rounded-xl shadow-md shadow-ludika-primary/20 transition-all disabled:opacity-50"
               >
-                <CheckCircle2 className="w-4 h-4 text-purple-200" />
+                <CheckCircle2 className="w-4 h-4 text-ludika-line" />
                 <span>{isSubmitting ? 'Evaluando...' : 'Finalizar y Calificar'}</span>
               </button>
             )}
@@ -413,3 +422,12 @@ export const QuizPlayPage: React.FC<QuizPlayPageProps> = ({ quizId, onBack, onOp
     </div>
   );
 };
+
+function readQuizProgress(key: string): { currentIndex: number; selectedAnswers: Record<string, string> } | null {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : null;
+  } catch {
+    return null;
+  }
+}

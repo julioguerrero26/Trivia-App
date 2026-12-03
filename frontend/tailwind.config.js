@@ -7,34 +7,29 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        display: ['"Outfit"', 'system-ui', 'sans-serif'],
+        sans: ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Bitter"', 'Georgia', 'serif'],
       },
       colors: {
+        ludika: {
+          primary: '#176B55',
+          plum: '#17483D',
+          night: '#202A24',
+          rose: '#F5E9D2',
+          mauve: '#C66A45',
+          line: '#E7D9BD',
+          soft: '#FFFCF5',
+        },
+        /* Legacy names retained while existing page components are migrated. */
         cobalt: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8', // Cobalto Vibrante
-          800: '#1e40af',
-          900: '#1e3a8a',
-          950: '#172554',
+          50: '#FFFCF5', 100: '#F5E9D2', 200: '#E7D9BD', 300: '#D7BD91',
+          400: '#C66A45', 500: '#A95535', 600: '#176B55', 700: '#176B55',
+          800: '#205B49', 900: '#17483D', 950: '#202A24',
         },
         lilac: {
-          50: '#faf5ff',
-          100: '#f3e8ff',
-          200: '#e9d5ff',
-          300: '#d8b4fe',
-          400: '#c084fc',
-          500: '#a855f7',
-          600: '#9333ea', // Lila / Violeta Vibrante
-          700: '#7e22ce',
-          800: '#6b21a8',
-          900: '#581c87',
+          50: '#FFFCF5', 100: '#F5E9D2', 200: '#E7D9BD', 300: '#D7BD91',
+          400: '#C66A45', 500: '#A95535', 600: '#176B55', 700: '#176B55',
+          800: '#205B49', 900: '#17483D',
         },
       },
     },

@@ -102,6 +102,7 @@ model Lesson {
   isPublished Boolean      @default(false)
   isAdminOnly Boolean      @default(false)
   orderIndex  Int          @default(0)
+  archived    Boolean      @default(false)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 

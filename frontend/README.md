@@ -1,30 +1,52 @@
-# Trivia App — Frontend (PWA)
+# Trivia App — Frontend
 
-Interfaz web progresiva (PWA) para la **Plataforma Educativa Cultural con Ludificación**, desarrollada con **React + Vite + TypeScript + Tailwind CSS + vite-plugin-pwa**.
+Aplicación de una sola página para la plataforma educativa. Está construida con React 18, TypeScript y Vite, y usa Tailwind CSS para los estilos. `vite-plugin-pwa` genera el manifiesto y el service worker para instalación como aplicación web progresiva.
 
-## Características Implementadas
+La guía de configuración del sistema completo está en el [README de la raíz](../README.md).
 
-- **Autenticación completa**: Modal con inicio de sesión, registro de alumnos y accesos rápidos de prueba (Demo Seed: Admin, Maestro, Alumno).
-- **Explorador por Áreas Culturales**: Navegación por las 4 áreas del documento (Historia, Tradiciones, Gastronomía y Arte).
-- **Lector de Lecciones**: Consulta de contenido educativo con opción de *"Marcar como leída (+5 puntos)"* para sumar a la gamificación.
-- **Reproductor de Trivias / Cuestionarios**:
-  - Preguntas con selección de opciones.
-  - Temporizador y progreso visual.
-  - Envío automático al backend con cálculo inmediato de puntaje, aciertos, errores, porcentaje de aprobación y bonificación de puntos.
-- **Panel de Progreso y Ludificación**:
-  - Nivel actual y puntos acumulados.
-  - Racha de días consecutivos de estudio.
-  - Galería de insignias desbloqueadas.
-  - Tabla de clasificación (Leaderboard).
-- **PWA (Progressive Web App)**: Service Worker configurado con `vite-plugin-pwa` para funcionamiento e instalación en dispositivos móviles y de escritorio.
-
-## Ejecución en Desarrollo
+## Desarrollo
 
 ```bash
-cd frontend
+npm install
 npm run dev
 ```
 
-La aplicación estará disponible en: `http://localhost:5173`
-Las peticiones a `/api` se redirigen automáticamente mediante proxy al backend en `http://localhost:3000`.
+Abre `http://localhost:5173`. El proxy de Vite reenvía `/api` a `http://localhost:3000`. La API espera rutas con prefijo `/api/v1`.
 
+Para usar otro origen de API, crea `frontend/.env.local`:
+
+```dotenv
+VITE_API_URL=https://api.ejemplo.com
+```
+
+El cliente agrega `/api/v1` a este origen. Si no se define, usa el mismo origen y el proxy de desarrollo.
+
+## Compilar y previsualizar
+
+```bash
+npm run build
+npm run preview
+```
+
+La salida de producción queda en `dist/`. `npm run build` ejecuta primero el chequeo/compilación de TypeScript y luego Vite.
+
+## Organización del código
+
+- `src/App.tsx`: composición general y navegación entre vistas.
+- `src/pages/`: inicio, lecciones, cuestionarios, reproducción de quiz y progreso.
+- `src/components/`: navegación y modal de autenticación.
+- `src/context/AuthContext.tsx`: estado de autenticación compartido.
+- `src/services/api.ts`: cliente HTTP, token y llamadas a la API.
+- `src/services/fallbackData.ts`: contenido local alternativo para algunas vistas cuando la API no responde.
+- `src/types/`: tipos usados por las vistas y servicios.
+- `vite.config.ts`: servidor local, proxy de API y configuración PWA.
+
+La interfaz ofrece exploración de áreas, lectura de lecciones, envío de cuestionarios y consulta del progreso. El token se guarda en `localStorage` bajo la clave `trivia_token`. El modo de acceso de demostración del cliente no genera credenciales válidas en el backend.
+
+## Scripts
+
+| Comando | Acción |
+|---|---|
+| `npm run dev` | Servidor Vite de desarrollo |
+| `npm run build` | Compilación para producción |
+| `npm run preview` | Previsualización local de `dist/` |

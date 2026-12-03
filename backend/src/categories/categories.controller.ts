@@ -39,7 +39,8 @@ export class CategoriesController {
         if (payload?.role === 'administrador') isAdmin = true;
       } catch {}
     }
-    return this.categoriesService.findAll(area, true, isAdmin);
+    // Administrators need archived categories for the content management screen.
+    return this.categoriesService.findAll(area, !isAdmin, isAdmin);
   }
 
   @Public()
