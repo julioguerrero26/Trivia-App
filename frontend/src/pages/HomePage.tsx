@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { CulturalArea, Quiz } from '../types';
-import { Landmark, Sparkles, Utensils, Palette, ArrowRight, MapPin, Camera } from 'lucide-react';
+import { Landmark, Sparkles, Utensils, Palette, ArrowRight, MapPin, Camera, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../context/SettingsContext';
 import { InteractiveQuetzalcoatlHero, Quetzalcoatl } from '../components/Quetzalcoatl';
 import {
   PapelPicadoBanner,
@@ -19,34 +20,51 @@ interface HomePageProps {
 
 const AREA_META: Record<
   Extract<CulturalArea, 'historia' | 'tradiciones' | 'gastronomia' | 'arte'>,
-  { title: string; icon: any; desc: string }
+  { titleKey: string; icon: any; descKey: string }
 > = {
   historia: {
-    title: 'Historia de México',
+    titleKey: 'area.historia.title',
     icon: Landmark,
-    desc: 'Recorre las etapas clave desde las culturas mesoamericanas hasta el México actual.',
+    descKey: 'area.historia.desc',
   },
   tradiciones: {
-    title: 'Tradiciones Vivas',
+    titleKey: 'area.tradiciones.title',
     icon: Sparkles,
-    desc: 'Conoce festividades, rituales y costumbres que dan identidad a cada región.',
+    descKey: 'area.tradiciones.desc',
   },
   gastronomia: {
-    title: 'Gastronomía Patrimonio',
+    titleKey: 'area.gastronomia.title',
     icon: Utensils,
-    desc: 'Descubre ingredientes ancestrales, platillos típicos y sabores patrimonio de la humanidad.',
+    descKey: 'area.gastronomia.desc',
   },
   arte: {
-    title: 'Arte y Artesanías',
+    titleKey: 'area.arte.title',
     icon: Palette,
-    desc: 'Aprecia el muralismo, los alebrijes, la Talavera, la música y la arquitectura mexicana.',
+    descKey: 'area.arte.desc',
   },
+};
+
+type GalleryItem = (typeof MEXICO_GALLERY_HIGHLIGHTS)[number] & {
+  title: string;
+  subtitle: string;
+  region: string;
 };
 
 export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, onSelectQuiz }) => {
   const { user } = useAuth();
+  const { t, language } = useI18n();
   const [featuredQuiz, setFeaturedQuiz] = useState<Quiz | null>(null);
   const [savedQuestion, setSavedQuestion] = useState<number | null>(null);
+  const [selectedImage, setSelectedImage] = useState<GalleryItem | null>(null);
+
+  useEffect(() => {
+    if (!selectedImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedImage(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedImage]);
 
   useEffect(() => {
     const prefix = `ludika_quiz_progress_${user?.id || 'guest'}_`;
@@ -75,7 +93,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
     }
   }, [user?.id]);
 
-  const featuredVisual = featuredQuiz ? getCulturalVisual(featuredQuiz.area, featuredQuiz.id) : null;
+  const featuredVisual = featuredQuiz ? getCulturalVisual(featuredQuiz.area, featuredQuiz.id, language) : null;
 
   return (
     <div className="space-y-12 pb-20">
@@ -88,17 +106,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
         <div className="relative mx-auto grid max-w-5xl items-center gap-8 px-6 pb-9 pt-4 sm:px-10 sm:pb-12 md:grid-cols-[1.15fr_.85fr]">
           <div className="text-center md:text-left">
             <span className="inline-flex items-center gap-2 rounded-full border border-ludika-line bg-white/85 px-3.5 py-1 text-xs font-bold uppercase tracking-[.14em] text-ludika-primary shadow-sm">
-              <Sparkles size={14} className="text-ludika-mauve" /> Aprende México jugando
+              <Sparkles size={14} className="text-ludika-mauve" /> {t('home.hero.badge')}
             </span>
 
             <h1 className="mt-4 font-display text-4xl font-bold leading-tight text-ludika-night sm:text-5xl">
-              México tiene mil historias.{' '}
-              <span className="text-ludika-primary">¿Cuál descubrirás hoy?</span>
+              {t('home.hero.title1')}{' '}
+              <span className="text-ludika-primary">{t('home.hero.title2')}</span>
             </h1>
 
             <p className="mt-4 max-w-2xl text-base leading-7 text-ludika-plum sm:text-lg">
-              Viaja por las pirámides, las ofrendas de cempasúchil, los sabores del mole y la magia de nuestros pueblos.{' '}
-              <strong className="font-semibold text-ludika-night">Quetzalcóatl</strong> te guía en cada reto.
+              {t('home.hero.desc')}{' '}
+              <strong className="font-semibold text-ludika-night">Quetzalcóatl</strong> {t('home.hero.descAfter')}
             </p>
 
             {/* Tira visual miniatura de México */}
@@ -109,14 +127,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
                     <img
                       key={idx}
                       src={src}
-                      alt="Postales de cultura mexicana"
+                      alt={t('home.hero.postcardsAlt')}
                       className="h-10 w-10 rounded-full border-2 border-[#FFFCF5] object-cover shadow-sm"
                     />
                   ),
                 )}
               </div>
               <span className="text-xs font-semibold text-ludika-plum">
-                Historia · Tradiciones · Gastronomía · Arte
+                {t('home.hero.areasStrip')}
               </span>
             </div>
 
@@ -125,14 +143,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
                 onClick={() => onNavigate('quizzes')}
                 className="inline-flex items-center gap-2 rounded-xl bg-ludika-primary px-5 py-3 text-sm font-semibold text-white shadow-md shadow-ludika-primary/20 transition hover:bg-ludika-plum active:scale-95"
               >
-                <span>Ir a cuestionarios</span>
+                <span>{t('home.hero.goQuizzes')}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
                 onClick={() => onNavigate('lessons')}
                 className="rounded-xl border border-ludika-line bg-white/85 px-5 py-3 text-sm font-semibold text-ludika-night transition hover:bg-white"
               >
-                Explorar lecciones
+                {t('home.hero.exploreLessons')}
               </button>
             </div>
           </div>
@@ -144,13 +162,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
       {/* Reto recomendado con foto mexicana + Quetzalcóatl */}
       {featuredQuiz && featuredVisual && (
         <section
-          aria-label="Retomar cuestionario"
+          aria-label={t('home.aria.resume')}
           className="grid overflow-hidden rounded-2xl border border-ludika-line bg-ludika-soft shadow-sm md:grid-cols-[1.25fr_.75fr]"
         >
           <div className="p-6 sm:p-8 flex flex-col justify-center">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-[.14em] text-ludika-primary">
-                {savedQuestion ? 'Retoma tu cuestionario' : 'Reto recomendado de hoy'}
+                {savedQuestion ? t('home.featured.resume') : t('home.featured.today')}
               </span>
               <span className="rounded-full bg-ludika-rose px-2.5 py-0.5 text-[10px] font-bold text-ludika-mauve border border-ludika-line">
                 {featuredVisual.region}
@@ -163,12 +181,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
                 onClick={() => onSelectQuiz(featuredQuiz.id)}
                 className="inline-flex items-center gap-2 rounded-xl bg-ludika-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-ludika-plum transition active:scale-95"
               >
-                {savedQuestion ? 'Continuar' : 'Comenzar'} <ArrowRight className="h-4 w-4" />
+                {savedQuestion ? t('home.featured.continue') : t('home.featured.start')} <ArrowRight className="h-4 w-4" />
               </button>
               <span className="text-xs text-slate-600 font-medium">
                 {savedQuestion
-                  ? `Pregunta ${savedQuestion} de ${featuredQuiz._count?.questions || featuredQuiz.questions?.length || '?'}`
-                  : `${featuredQuiz._count?.questions || featuredQuiz.questions?.length || '—'} preguntas · ${featuredQuiz.difficulty}`}
+                  ? t('home.featured.questionOf', {
+                      current: savedQuestion,
+                      total: featuredQuiz._count?.questions || featuredQuiz.questions?.length || '?',
+                    })
+                  : t('home.featured.questions', {
+                      count: featuredQuiz._count?.questions || featuredQuiz.questions?.length || '—',
+                      difficulty: t(`difficulty.${featuredQuiz.difficulty}`),
+                    })}
               </span>
             </div>
           </div>
@@ -180,27 +204,27 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
               className="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#17483D]/85 via-[#17483D]/25 to-transparent" />
-            <div className="absolute bottom-3 left-3 right-3 flex items-center gap-2.5 rounded-xl bg-white/92 p-2.5 backdrop-blur-sm border border-ludika-line">
+            <div className="absolute bottom-3 left-3 right-3 flex items-center gap-2.5 rounded-xl bg-white/95 p-2.5 backdrop-blur-sm border border-ludika-line">
               <Quetzalcoatl className="w-11 shrink-0" animated={false} mood="encouraging" />
               <p className="text-xs font-bold text-ludika-plum leading-snug">
-                ¡Vamos por ese reto sobre México!
+                {t('home.featured.cheer')}
               </p>
             </div>
           </div>
         </section>
       )}
 
-      <GrecaDivider label="Explora por área cultural" />
+      <GrecaDivider label={t('home.exploreDivider')} />
 
       {/* Áreas culturales principales con fotografía real */}
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ludika-night">
-              Áreas culturales de México
+              {t('home.areas.title')}
             </h2>
             <p className="mt-1 text-sm text-ludika-plum">
-              Elige una temática y descubre cuestionarios ilustrados sobre nuestro patrimonio.
+              {t('home.areas.desc')}
             </p>
           </div>
         </div>
@@ -208,7 +232,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {(['historia', 'tradiciones', 'gastronomia', 'arte'] as const).map((areaKey) => {
             const meta = AREA_META[areaKey];
-            const visual = getCulturalVisual(areaKey);
+            const visual = getCulturalVisual(areaKey, undefined, language);
             const Icon = meta.icon;
             return (
               <article
@@ -232,7 +256,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#202A24]/75 via-[#202A24]/15 to-transparent" />
-                  <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white/92 px-3 py-1 text-[11px] font-bold text-ludika-night shadow-sm backdrop-blur-sm">
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-ludika-night shadow-sm backdrop-blur-sm">
                     <MapPin className="h-3 w-3 text-ludika-mauve" />
                     <span>{visual.region}</span>
                   </div>
@@ -247,10 +271,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
                       <Icon size={20} />
                     </span>
                     <div>
-                      <h3 className="font-display text-xl font-semibold text-ludika-night">{meta.title}</h3>
-                      <p className="mt-1.5 text-sm leading-6 text-ludika-plum">{meta.desc}</p>
+                      <h3 className="font-display text-xl font-semibold text-ludika-night">{t(meta.titleKey)}</h3>
+                      <p className="mt-1.5 text-sm leading-6 text-ludika-plum">{t(meta.descKey)}</p>
                       <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ludika-primary group-hover:text-ludika-plum">
-                        Ver cuestionarios <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                        {t('home.areas.view')} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                       </span>
                     </div>
                   </div>
@@ -261,7 +285,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
         </div>
       </section>
 
-      <GrecaDivider label="Postales de México" />
+      <GrecaDivider label={t('home.gallery.divider')} />
 
       {/* Galería visual interactiva: Postales de México */}
       <section className="space-y-5">
@@ -269,50 +293,105 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectArea, onNavigate, on
           <div>
             <h2 className="font-display text-2xl font-semibold text-ludika-night flex items-center gap-2">
               <Camera className="h-5 w-5 text-ludika-mauve" />
-              <span>Descubre México en imágenes</span>
+              <span>{t('home.gallery.title')}</span>
             </h2>
             <p className="mt-1 text-sm text-ludika-plum">
-              Haz clic en cualquier postal para explorar cuestionarios de esa tradición o región.
+              {t('home.gallery.desc')}
             </p>
           </div>
           <button
             onClick={() => onNavigate('lessons')}
             className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-ludika-line bg-white px-4 py-2 text-xs font-bold text-ludika-primary hover:bg-ludika-rose transition"
           >
-            <span>Leer lecciones</span>
+            <span>{t('home.gallery.read')}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-          {MEXICO_GALLERY_HIGHLIGHTS.map((item) => (
+          {MEXICO_GALLERY_HIGHLIGHTS.map((item) => {
+            const title = t(`motifs.gallery.${item.key}.title`);
+            const subtitle = t(`motifs.gallery.${item.key}.subtitle`);
+            const region = t(`motifs.gallery.${item.key}.region`);
+            return (
             <button
-              key={item.title}
+              key={item.key}
               type="button"
-              onClick={() => onSelectArea(item.area)}
+              onClick={() => setSelectedImage({ ...item, title, subtitle, region })}
               className="group relative overflow-hidden rounded-2xl border border-ludika-line bg-ludika-night text-left shadow-sm transition hover:-translate-y-1 hover:border-ludika-mauve hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-ludika-primary"
             >
               <div className="aspect-[4/5] w-full overflow-hidden">
                 <img
                   src={item.image}
-                  alt={`${item.title} — ${item.region}`}
+                  alt={`${title} — ${region}`}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-[#172821]/90 via-[#172821]/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-3">
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#E4A447]">
-                  {item.region}
+                  {region}
                 </span>
                 <span className="block font-display text-sm font-bold text-white leading-tight mt-0.5">
-                  {item.title}
+                  {title}
                 </span>
-                <span className="block text-[11px] text-white/80 leading-tight mt-0.5">{item.subtitle}</span>
+                <span className="block text-[11px] text-white/80 leading-tight mt-0.5">{subtitle}</span>
               </div>
             </button>
-          ))}
+            );
+          })}
         </div>
       </section>
+
+      {selectedImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F2B28]/80 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedImage(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedImage.title}
+        >
+          <div
+            className="relative w-full max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-ludika-night shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedImage(null)}
+              className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white transition hover:bg-black/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              aria-label={t('common.close')}
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <img
+              src={selectedImage.image}
+              alt={`${selectedImage.title} — ${selectedImage.region}`}
+              className="max-h-[78vh] w-full object-contain bg-black/30"
+            />
+            <div className="flex flex-col gap-3 border-t border-white/10 bg-[#1A2B27] px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#E4A447]">
+                  {selectedImage.region}
+                </span>
+                <h3 className="mt-1 font-display text-2xl font-bold text-white">{selectedImage.title}</h3>
+                <p className="mt-0.5 text-sm text-white/75">{selectedImage.subtitle}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const area = selectedImage.area;
+                  setSelectedImage(null);
+                  onSelectArea(area);
+                }}
+                className="inline-flex items-center gap-2 self-start rounded-xl bg-[#E4A447] px-4 py-2 text-sm font-semibold text-[#2B1A14] transition hover:brightness-105"
+              >
+                <span>{t('home.areas.view')}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

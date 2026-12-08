@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../context/SettingsContext';
 import { X, Lock, Mail, User, ShieldCheck } from 'lucide-react';
 
 interface AuthModalProps {
@@ -9,6 +10,7 @@ interface AuthModalProps {
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const { login, register } = useAuth();
+  const { t } = useI18n();
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,7 +35,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       }
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Error en la autenticación');
+      setError(err.message || t('auth.error'));
     } finally {
       setIsLoading(false);
     }
@@ -46,7 +48,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       await login({ email: demoEmail, password: 'Admin1234!' });
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Error al iniciar sesión de prueba');
+      setError(err.message || t('auth.demoError'));
     } finally {
       setIsLoading(false);
     }
@@ -64,15 +66,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
         <div className="mb-6">
           <span className="text-[10px] font-bold uppercase tracking-wider text-lilac-700 bg-lilac-50 border border-lilac-200/80 px-2.5 py-0.5 rounded-full inline-block mb-2">
-            Autenticación RBAC
+            {t('auth.kicker')}
           </span>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-display">
-            {isRegister ? 'Registro de Alumno' : 'Iniciar Sesión'}
+            {isRegister ? t('auth.registerTitle') : t('auth.loginTitle')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             {isRegister
-              ? 'Crea tu perfil de estudiante para registrar tus resultados.'
-              : 'Ingresa con tus credenciales seguras para sincronizar tu avance.'}
+              ? t('auth.registerDesc')
+              : t('auth.loginDesc')}
           </p>
         </div>
 
@@ -81,7 +83,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           <div className="mb-6 p-3.5 bg-cobalt-50/60 rounded-2xl border border-cobalt-100">
             <div className="flex items-center gap-1.5 text-xs font-bold text-cobalt-900 mb-2">
               <ShieldCheck className="w-3.5 h-3.5 text-cobalt-600" />
-              <span>Cuentas de prueba preconfiguradas:</span>
+              <span>{t('auth.demo')}</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -89,21 +91,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 onClick={() => quickLogin('alumno@triviaapp.com')}
                 className="px-2 py-1.5 bg-white hover:bg-cobalt-50 text-[11px] font-bold text-cobalt-800 rounded-xl border border-cobalt-200 shadow-sm transition active:scale-95"
               >
-                👤 Alumno
+                👤 {t('auth.student')}
               </button>
               <button
                 type="button"
                 onClick={() => quickLogin('maestro@triviaapp.com')}
                 className="px-2 py-1.5 bg-white hover:bg-lilac-50 text-[11px] font-bold text-lilac-800 rounded-xl border border-lilac-200 shadow-sm transition active:scale-95"
               >
-                🎓 Maestro
+                🎓 {t('auth.teacher')}
               </button>
               <button
                 type="button"
                 onClick={() => quickLogin('admin@triviaapp.com')}
                 className="px-2 py-1.5 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-800 rounded-xl border border-slate-300 shadow-sm transition active:scale-95"
               >
-                ⚡ Admin
+                ⚡ {t('auth.admin')}
               </button>
             </div>
           </div>
@@ -120,31 +122,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Nombre</label>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">{t('auth.firstName')}</label>
                   <input
                     type="text"
                     required
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="María"
+                    placeholder={t('auth.firstNamePlaceholder')}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-cobalt-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Apellidos</label>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">{t('auth.lastName')}</label>
                   <input
                     type="text"
                     required
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    placeholder="García"
+                    placeholder={t('auth.lastNamePlaceholder')}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-cobalt-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">Nombre de usuario</label>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">{t('auth.username')}</label>
                 <div className="relative">
                   <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
                   <input
@@ -152,7 +154,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="mariag"
+                    placeholder={t('auth.usernamePlaceholder')}
                     className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-cobalt-500 focus:outline-none"
                   />
                 </div>
@@ -161,7 +163,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           )}
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 mb-1">Correo Electrónico</label>
+            <label className="block text-[11px] font-bold text-slate-700 mb-1">{t('auth.email')}</label>
             <div className="relative">
               <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
               <input
@@ -176,7 +178,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 mb-1">Contraseña</label>
+            <label className="block text-[11px] font-bold text-slate-700 mb-1">{t('auth.password')}</label>
             <div className="relative">
               <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
               <input
@@ -195,7 +197,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             disabled={isLoading}
             className="w-full bg-cobalt-600 hover:bg-cobalt-700 active:scale-95 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl shadow-subtle transition text-xs sm:text-sm mt-2"
           >
-            {isLoading ? 'Verificando...' : isRegister ? 'Registrar mi cuenta' : 'Ingresar a la plataforma'}
+            {isLoading ? t('auth.verifying') : isRegister ? t('auth.submitRegister') : t('auth.submitLogin')}
           </button>
         </form>
 
@@ -208,7 +210,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             }}
             className="text-xs font-bold text-cobalt-700 hover:text-lilac-700 transition"
           >
-            {isRegister ? '¿Ya tienes cuenta? Inicia sesión' : '¿Eres nuevo alumno? Regístrate aquí'}
+            {isRegister ? t('auth.switchToLogin') : t('auth.switchToRegister')}
           </button>
         </div>
       </div>

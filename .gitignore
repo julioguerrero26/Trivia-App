@@ -39,3 +39,4 @@ frontend/dist
 # Vercel
 .vercel
 
+.env*

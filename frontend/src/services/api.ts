@@ -262,12 +262,23 @@ class ApiService {
       const quiz = FALLBACK_QUIZZES.find((q) => q.id === quizId);
       const totalQuestions = quiz?.questions?.length || payload.answers.length || 1;
       let correct = 0;
-      quiz?.questions?.forEach((q) => {
+      const review = (quiz?.questions || []).map((q) => {
         const userAns = payload.answers.find((a) => a.questionId === q.id);
+        const selectedOpt = q.options?.find((o) => o.id === userAns?.answerId);
         const correctOpt = q.options?.find((o) => o.isCorrect);
-        if (userAns && correctOpt && userAns.answerId === correctOpt.id) {
-          correct++;
-        }
+        const isCorrect = Boolean(selectedOpt?.isCorrect);
+        if (isCorrect) correct++;
+
+        return {
+          questionId: q.id,
+          questionText: q.text,
+          selectedAnswerId: selectedOpt?.id ?? null,
+          selectedAnswer: selectedOpt?.text ?? null,
+          correctAnswerId: correctOpt?.id ?? null,
+          correctAnswer: correctOpt?.text ?? null,
+          isCorrect,
+          explanation: q.explanation ?? null,
+        };
       });
       const pct = Math.round((correct / totalQuestions) * 100);
       const passed = pct >= (quiz?.passingScore || 60);
@@ -291,6 +302,7 @@ class ApiService {
           passed,
           pointsEarned: correct * 10 + (passed ? 20 : 0),
         },
+        review,
       };
     }
   }

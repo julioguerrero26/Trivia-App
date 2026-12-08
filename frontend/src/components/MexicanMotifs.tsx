@@ -1,5 +1,6 @@
 import React from 'react';
 import { CulturalArea } from '../types';
+import { translations, Language } from '../i18n/translations';
 
 /**
  * Delgado listón tricolor con paleta editorial mexicana (verde jade, crema y barro rojo).
@@ -151,109 +152,136 @@ export interface CulturalVisualMeta {
   accentColor: string;
 }
 
-const AREA_VISUALS: Record<string, CulturalVisualMeta> = {
+const AREA_VISUALS: Record<string, { image: string; altKey: string; regionKey: string; badgeKey: string; accentColor: string }> = {
   historia: {
     image: '/images/mexico-historia.jpg',
-    alt: 'Pirámides de Teotihuacán al atardecer dorado en México',
-    region: 'Teotihuacán · Altiplano',
-    badge: 'Raíces y Epopeya',
+    altKey: 'motifs.historia.alt',
+    regionKey: 'motifs.historia.region',
+    badgeKey: 'motifs.historia.badge',
     accentColor: '#176B55',
   },
   tradiciones: {
     image: '/images/mexico-tradiciones.jpg',
-    alt: 'Ofrenda tradicional de Día de Muertos con cempasúchil y papel picado',
-    region: 'Michoacán y Oaxaca',
-    badge: 'Patrimonio Vivo',
+    altKey: 'motifs.tradiciones.alt',
+    regionKey: 'motifs.tradiciones.region',
+    badgeKey: 'motifs.tradiciones.badge',
     accentColor: '#C66A45',
   },
   gastronomia: {
     image: '/images/mexico-gastronomia.jpg',
-    alt: 'Chiles en nogada y platillos típicos de la gastronomía mexicana',
-    region: 'Puebla · Oaxaca · Yucatán',
-    badge: 'Sabores UNESCO',
+    altKey: 'motifs.gastronomia.alt',
+    regionKey: 'motifs.gastronomia.region',
+    badgeKey: 'motifs.gastronomia.badge',
     accentColor: '#B84130',
   },
   arte: {
     image: '/images/mexico-arte.jpg',
-    alt: 'Alebrijes de madera tallados y pintados a mano en Oaxaca',
-    region: 'Oaxaca y Puebla',
-    badge: 'Color y Maestría',
+    altKey: 'motifs.arte.alt',
+    regionKey: 'motifs.arte.region',
+    badgeKey: 'motifs.arte.badge',
     accentColor: '#D9A441',
   },
 };
 
-const LESSON_IMAGE_OVERRIDES: Record<string, { image: string; alt: string; region: string }> = {
+const LESSON_IMAGE_OVERRIDES: Record<string, { image: string; altKey: string; regionKey: string }> = {
   'lesson-hist-02': {
-    image: '/images/mexico-chichen.jpg',
-    alt: 'Pirámide de Kukulcán en Chichén Itzá rodeada de selva maya',
-    region: 'Yucatán · Mundo Maya',
+    image: '/images/mexico-tajin.jpg',
+    altKey: 'motifs.lessonHist02.alt',
+    regionKey: 'motifs.lessonHist02.region',
   },
   'lesson-hist-01': {
     image: '/images/mexico-pueblo.jpg',
-    alt: 'Casas coloniales de Guanajuato en la ruta de la Independencia',
-    region: 'Guanajuato · Independencia',
+    altKey: 'motifs.lessonHist01.alt',
+    regionKey: 'motifs.lessonHist01.region',
   },
 };
 
-export function getCulturalVisual(area: CulturalArea | string, itemId?: string): CulturalVisualMeta {
+export function getCulturalVisual(
+  area: CulturalArea | string,
+  itemId?: string,
+  language: Language = 'es',
+): CulturalVisualMeta {
+  const dictionary = translations[language] || translations.es;
+  const tr = (key: string) => dictionary[key] ?? translations.es[key] ?? key;
+
   const base = AREA_VISUALS[area] || {
     image: '/images/mexico-pueblo.jpg',
-    alt: 'Paisaje cultural y arquitectura tradicional de México',
-    region: 'México',
-    badge: 'Cultura de México',
+    altKey: 'motifs.default.alt',
+    regionKey: 'motifs.default.region',
+    badgeKey: 'motifs.default.badge',
     accentColor: '#176B55',
   };
 
-  if (itemId && LESSON_IMAGE_OVERRIDES[itemId]) {
-    return {
-      ...base,
-      ...LESSON_IMAGE_OVERRIDES[itemId],
-    };
-  }
-  return base;
+  const override = itemId ? LESSON_IMAGE_OVERRIDES[itemId] : undefined;
+
+  return {
+    image: override?.image ?? base.image,
+    alt: tr(override?.altKey ?? base.altKey),
+    region: tr(override?.regionKey ?? base.regionKey),
+    badge: tr(base.badgeKey),
+    accentColor: base.accentColor,
+  };
 }
 
 export const MEXICO_GALLERY_HIGHLIGHTS = [
   {
-    title: 'Teotihuacán',
-    subtitle: 'Ciudad de los Dioses',
-    region: 'Estado de México',
+    key: 'teotihuacan',
     image: '/images/mexico-historia.jpg',
     area: 'historia' as CulturalArea,
   },
   {
-    title: 'Chichén Itzá',
-    subtitle: 'Templo de Kukulkán',
-    region: 'Yucatán',
-    image: '/images/mexico-chichen.jpg',
+    key: 'tajin',
+    image: '/images/mexico-tajin.jpg',
     area: 'historia' as CulturalArea,
   },
   {
-    title: 'Día de Muertos',
-    subtitle: 'Cempasúchil y memoria',
-    region: 'Patrimonio UNESCO',
+    key: 'palenque',
+    image: '/images/mexico-palenque.jpg',
+    area: 'historia' as CulturalArea,
+  },
+  {
+    key: 'montealban',
+    image: '/images/mexico-monte-alban.jpg',
+    area: 'historia' as CulturalArea,
+  },
+  {
+    key: 'uxmal',
+    image: '/images/mexico-uxmal.jpg',
+    area: 'historia' as CulturalArea,
+  },
+  {
+    key: 'guanajuato',
+    image: '/images/mexico-pueblo.jpg',
+    area: 'historia' as CulturalArea,
+  },
+  {
+    key: 'muertos',
     image: '/images/mexico-tradiciones.jpg',
     area: 'tradiciones' as CulturalArea,
   },
   {
-    title: 'Cocina Mexicana',
-    subtitle: 'Chiles en nogada y maíz',
-    region: 'Puebla y Oaxaca',
+    key: 'xochimilco',
+    image: '/images/mexico-xochimilco.jpg',
+    area: 'tradiciones' as CulturalArea,
+  },
+  {
+    key: 'mariachi',
+    image: '/images/mexico-mariachi.jpg',
+    area: 'tradiciones' as CulturalArea,
+  },
+  {
+    key: 'guadalupe',
+    image: '/images/mexico-guadalupe.jpg',
+    area: 'tradiciones' as CulturalArea,
+  },
+  {
+    key: 'cocina',
     image: '/images/mexico-gastronomia.jpg',
     area: 'gastronomia' as CulturalArea,
   },
   {
-    title: 'Alebrijes',
-    subtitle: 'Arte popular de copal',
-    region: 'Oaxaca',
+    key: 'alebrijes',
     image: '/images/mexico-arte.jpg',
     area: 'arte' as CulturalArea,
-  },
-  {
-    title: 'Guanajuato',
-    subtitle: 'Historia y color',
-    region: 'Bajío Mexicano',
-    image: '/images/mexico-pueblo.jpg',
-    area: 'historia' as CulturalArea,
   },
 ];

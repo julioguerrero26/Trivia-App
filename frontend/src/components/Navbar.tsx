@@ -1,8 +1,9 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../context/SettingsContext';
 import { BookOpen, Trophy, LogIn, LogOut, Award, Shield } from 'lucide-react';
-import { Quetzalcoatl } from './Quetzalcoatl';
 import { MexicanRibbon } from './MexicanMotifs';
+import { SettingsMenu } from './SettingsMenu';
 
 interface NavbarProps {
   currentTab: string;
@@ -12,6 +13,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpenAuth }) => {
   const { user, isAuthenticated, logout } = useAuth();
+  const { t } = useI18n();
   const isAdmin = user?.role === 'administrador';
 
   return (
@@ -23,26 +25,28 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
           onClick={() => setCurrentTab('home')}
           className="flex items-center gap-3 cursor-pointer group select-none"
         >
-          <div className="w-11 h-11 rounded-full bg-ludika-rose border border-ludika-line flex items-center justify-center group-hover:scale-105 transition-all overflow-hidden p-0.5">
-            <Quetzalcoatl className="w-10" animated={false} mood="happy" />
-          </div>
+          <img
+            src="/images/ludika-logo.png"
+            alt="Ludika"
+            className="h-11 w-11 shrink-0 rounded-xl border border-ludika-line bg-ludika-rose object-cover shadow-sm transition-transform group-hover:scale-105"
+          />
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-display font-bold text-xl text-ludika-plum tracking-tight">
                 Ludika
               </span>
               <span className="text-[10px] font-semibold tracking-wide bg-ludika-rose text-ludika-primary border border-ludika-line px-2 py-0.5 rounded-full">
-                México Vivo
+                {t('nav.badge')}
               </span>
             </div>
             <span className="hidden sm:block text-[11px] text-ludika-mauve font-semibold -mt-0.5">
-              Aprende cultura mexicana jugando
+              {t('nav.tagline')}
             </span>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <nav aria-label="Navegación principal" className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[#00030E] p-1 sm:gap-2">
+        <nav aria-label={t('nav.aria')} className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[#00030E] p-1 sm:gap-2">
           <button
             onClick={() => setCurrentTab('home')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -51,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
                 : 'text-white/80 hover:bg-white/10 hover:text-white'
             }`}
           >
-            Inicio
+            {t('nav.home')}
           </button>
 
           <button
@@ -63,7 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>Lecciones</span>
+            <span>{t('nav.lessons')}</span>
           </button>
 
           <button
@@ -75,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
             }`}
           >
             <Trophy className="w-3.5 h-3.5 text-amber-300" />
-            <span>Cuestionarios</span>
+            <span>{t('nav.quizzes')}</span>
           </button>
 
           {isAuthenticated && (
@@ -88,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
               }`}
             >
               <Award className="w-3.5 h-3.5" />
-              <span>Mi Progreso</span>
+              <span>{t('nav.progress')}</span>
             </button>
           )}
           {isAdmin && (
@@ -99,13 +103,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
               }`}
             >
               <Shield className="h-3.5 w-3.5" />
-              <span>Administración</span>
+              <span>{t('nav.admin')}</span>
             </button>
           )}
         </nav>
 
         {/* User profile / Auth buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <SettingsMenu />
           {isAuthenticated ? (
             <div className="flex items-center gap-2.5">
               <div
@@ -117,7 +122,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
                 </div>
                 <span className="hidden md:inline font-bold text-ludika-night">{user?.firstName}</span>
                 <span className="bg-ludika-rose text-ludika-plum text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border border-ludika-line">
-                  {user?.role}
+                  {t(`role.${user?.role}`)}
                 </span>
               </div>
               <button
@@ -125,7 +130,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
                   logout();
                   setCurrentTab('home');
                 }}
-                title="Cerrar sesión"
+                title={t('nav.logout')}
                 className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition"
               >
                 <LogOut className="w-4 h-4" />
@@ -137,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab, onOpe
               className="flex items-center gap-1.5 bg-ludika-primary hover:bg-ludika-plum text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md shadow-ludika-primary/20 active:scale-95 transition"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>Iniciar Sesión</span>
+              <span>{t('nav.login')}</span>
             </button>
           )}
         </div>

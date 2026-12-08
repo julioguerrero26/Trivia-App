@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { UserProgress } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../context/SettingsContext';
 import { Trophy, Flame, Award, BookOpen, CheckCircle, Medal } from 'lucide-react';
 import { Quetzalcoatl } from '../components/Quetzalcoatl';
 import { GrecaDivider } from '../components/MexicanMotifs';
 
 export const ProgressPage: React.FC = () => {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,20 +40,20 @@ export const ProgressPage: React.FC = () => {
               setMascotHop(true);
               setTimeout(() => setMascotHop(false), 650);
             }}
-            title="Haz clic para celebrar tu progreso"
+            title={t('progress.mascotTitle')}
           />
           <div>
             <h1 className="text-3xl sm:text-4xl font-bold text-ludika-night tracking-tight font-display">
-              Mi progreso
+              {t('progress.title')}
             </h1>
             <p className="text-xs sm:text-sm text-ludika-plum mt-1">
-              ¡Hola, {user?.firstName}! Quetzalcóatl celebra lo que has aprendido sobre México.
+              {t('progress.greeting', { name: user?.firstName || '' })}
             </p>
           </div>
         </div>
 
         <span className="self-start sm:self-auto px-3.5 py-1 bg-white border border-ludika-line text-ludika-plum text-xs font-bold rounded-full uppercase tracking-wider">
-          Rol: {user?.role}
+          {t('progress.role', { role: t(`role.${user?.role}`) })}
         </span>
       </div>
 
@@ -59,7 +61,7 @@ export const ProgressPage: React.FC = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-ludika-soft text-ludika-plum p-6 rounded-2xl border border-ludika-line">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ludika-primary">Puntos acumulados</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ludika-primary">{t('progress.points')}</span>
             <div className="w-8 h-8 rounded-xl bg-white text-ludika-primary flex items-center justify-center border border-ludika-line">
               <Award className="w-4 h-4" />
             </div>
@@ -68,28 +70,28 @@ export const ProgressPage: React.FC = () => {
             {loading ? '...' : `${progress?.totalPoints ?? 0} XP`}
           </div>
           <p className="text-xs font-semibold text-ludika-mauve mt-2">
-            Nivel {progress?.currentLevel ?? 1}
+            {t('progress.level', { level: progress?.currentLevel ?? 1 })}
           </p>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-ludika-line">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ludika-primary">Racha actual</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ludika-primary">{t('progress.streak')}</span>
             <div className="w-8 h-8 rounded-xl bg-ludika-soft text-ludika-mauve flex items-center justify-center border border-ludika-line">
               <Flame className="w-4 h-4" />
             </div>
           </div>
           <div className="text-3xl sm:text-4xl font-black font-display text-ludika-night">
-            {progress?.currentStreak ?? 0} <span className="text-base font-bold text-slate-500">días</span>
+            {progress?.currentStreak ?? 0} <span className="text-base font-bold text-slate-500">{t('common.days')}</span>
           </div>
           <p className="text-xs font-semibold text-ludika-mauve mt-2">
-            Récord de {progress?.longestStreak ?? 0} días
+            {t('progress.record', { count: progress?.longestStreak ?? 0 })}
           </p>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-ludika-line">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Trivias Aprobadas</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('progress.quizzes')}</span>
             <div className="w-8 h-8 rounded-xl bg-ludika-soft text-ludika-primary flex items-center justify-center border border-ludika-line">
               <CheckCircle className="w-4 h-4" />
             </div>
@@ -97,12 +99,12 @@ export const ProgressPage: React.FC = () => {
           <div className="text-3xl sm:text-4xl font-black text-ludika-plum font-display">
             {progress?.quizzesCompleted ?? 0}
           </div>
-          <p className="text-xs font-semibold text-slate-500 mt-2">Cuestionarios superados</p>
+          <p className="text-xs font-semibold text-slate-500 mt-2">{t('progress.quizzesSub')}</p>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-ludika-line">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Temas Estudiados</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('progress.lessons')}</span>
             <div className="w-8 h-8 rounded-xl bg-ludika-soft text-ludika-primary flex items-center justify-center border border-ludika-line">
               <BookOpen className="w-4 h-4" />
             </div>
@@ -110,7 +112,7 @@ export const ProgressPage: React.FC = () => {
           <div className="text-3xl sm:text-4xl font-black text-ludika-plum font-display">
             {progress?.lessonsRead ?? 0}
           </div>
-          <p className="text-xs font-semibold text-slate-500 mt-2">Lecciones leídas</p>
+          <p className="text-xs font-semibold text-slate-500 mt-2">{t('progress.lessonsSub')}</p>
         </div>
       </div>
 
@@ -120,10 +122,10 @@ export const ProgressPage: React.FC = () => {
       <section className="bg-white rounded-2xl p-6 sm:p-8 border border-ludika-line">
         <div className="mb-6">
           <h2 className="text-xl font-semibold text-ludika-night tracking-tight font-display">
-            Insignias obtenidas
+            {t('progress.badges')}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Logros obtenidos por participación y conocimiento cultural demostrado
+            {t('progress.badgesDesc')}
           </p>
         </div>
 
@@ -147,9 +149,9 @@ export const ProgressPage: React.FC = () => {
         ) : (
           <div className="p-8 text-center bg-ludika-soft/50 rounded-2xl border-2 border-dashed border-ludika-line">
             <Medal className="w-8 h-8 text-ludika-mauve mx-auto mb-2" />
-            <p className="text-xs font-bold text-ludika-night">Sin insignias desbloqueadas todavía</p>
+            <p className="text-xs font-bold text-ludika-night">{t('progress.noBadges')}</p>
             <p className="text-[11px] text-ludika-primary mt-0.5">
-              Completa un cuestionario cultural para obtener tu primera insignia ("Primer Paso").
+              {t('progress.noBadgesDesc')}
             </p>
           </div>
         )}
@@ -160,9 +162,9 @@ export const ProgressPage: React.FC = () => {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-xl font-semibold text-ludika-night tracking-tight font-display">
-              Tabla de Clasificación
+              {t('progress.leaderboard')}
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">Puntajes más destacados de la plataforma</p>
+            <p className="text-xs text-slate-500 mt-0.5">{t('progress.leaderboardDesc')}</p>
           </div>
           <div className="w-8 h-8 rounded-xl bg-ludika-soft text-ludika-primary flex items-center justify-center border border-ludika-line">
             <Trophy className="w-4 h-4 text-amber-500" />
@@ -197,14 +199,14 @@ export const ProgressPage: React.FC = () => {
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs font-black text-ludika-primary">{player.totalPoints} pts</span>
-                  <span className="text-[10px] text-ludika-primary font-bold block">Nivel {player.currentLevel}</span>
+                  <span className="text-xs font-black text-ludika-primary">{t('common.pts', { points: player.totalPoints })}</span>
+                  <span className="text-[10px] text-ludika-primary font-bold block">{t('progress.level', { level: player.currentLevel })}</span>
                 </div>
               </div>
             ))
           ) : (
             <div className="py-6 text-center text-xs text-slate-400">
-              Aún no hay puntuaciones registradas en el ranking.
+              {t('progress.noScores')}
             </div>
           )}
         </div>

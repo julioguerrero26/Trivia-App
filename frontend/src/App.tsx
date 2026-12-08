@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { SettingsProvider, useI18n } from './context/SettingsContext';
 import { Navbar } from './components/Navbar';
 import { AuthModal } from './components/AuthModal';
 import { HomePage } from './pages/HomePage';
@@ -15,6 +16,7 @@ import { GrecaDivider, MexicanRibbon } from './components/MexicanMotifs';
 
 export const MainContent: React.FC = () => {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [currentTab, setCurrentTab] = useState<'home' | 'lessons' | 'quizzes' | 'progress' | 'quiz-play' | 'admin'>('home');
   const [selectedArea, setSelectedArea] = useState<CulturalArea | null>(null);
   const [activeQuizId, setActiveQuizId] = useState<string | null>(null);
@@ -78,12 +80,12 @@ export const MainContent: React.FC = () => {
 
       <footer className="bg-ludika-rose/70 border-t border-ludika-line mt-12">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-6 pt-5 pb-7 text-center text-xs text-slate-600 space-y-3">
-          <GrecaDivider label="Orgullo y Raíces de México" />
+          <GrecaDivider label={t('footer.divider')} />
           <p className="font-semibold text-ludika-night">
-            Ludika · Cultura mexicana para aprender jugando con Quetzalcóatl
+            {t('footer.tagline')}
           </p>
           <p className="text-[11px] text-ludika-plum/80">
-            Instituto Tecnológico Superior de Poza Rica (ITSPR) · React + NestJS + PostgreSQL
+            {t('footer.school')}
           </p>
         </div>
         <MexicanRibbon />
@@ -104,9 +106,11 @@ export const MainContent: React.FC = () => {
 
 export function App() {
   return (
-    <AuthProvider>
-      <MainContent />
-    </AuthProvider>
+    <SettingsProvider>
+      <AuthProvider>
+        <MainContent />
+      </AuthProvider>
+    </SettingsProvider>
   );
 }
 

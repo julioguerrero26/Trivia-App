@@ -3,6 +3,7 @@ import { api } from '../services/api';
 import { Lesson, CulturalArea } from '../types';
 import { BookOpen, CheckCircle, ArrowLeft, Sparkles, Award, Crown, Search, MapPin } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../context/SettingsContext';
 import { getCulturalVisual, GrecaDivider } from '../components/MexicanMotifs';
 import { Quetzalcoatl } from '../components/Quetzalcoatl';
 
@@ -13,6 +14,7 @@ interface LessonsPageProps {
 
 export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAuth }) => {
   const { user, isAuthenticated } = useAuth();
+  const { t, language } = useI18n();
   const isAdmin = user?.role === 'administrador';
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,15 +39,15 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
 
     try {
       const res = await api.markLessonAsRead(lessonId);
-      setReadSuccess(`¡Completado! Sumaste +${res.pointsEarned} puntos a tu perfil.`);
+      setReadSuccess(t('lessons.completed', { points: res.pointsEarned }));
       setTimeout(() => setReadSuccess(null), 4000);
     } catch (err: any) {
-      setReadSuccess(err.message || 'Error al registrar lección');
+      setReadSuccess(err.message || t('lessons.readError'));
     }
   };
 
   if (activeLesson) {
-    const visual = !activeLesson.isAdminOnly ? getCulturalVisual(activeLesson.area, activeLesson.id) : null;
+    const visual = !activeLesson.isAdminOnly ? getCulturalVisual(activeLesson.area, activeLesson.id, language) : null;
 
     return (
       <div className="max-w-3xl mx-auto py-6 space-y-6">
@@ -54,7 +56,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-ludika-primary hover:text-ludika-plum transition"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Volver al listado</span>
+          <span>{t('lessons.back')}</span>
         </button>
 
         <article className="bg-white rounded-3xl overflow-hidden border border-ludika-line shadow-sm">
@@ -63,7 +65,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
               <img src={visual.image} alt={visual.alt} className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#202A24]/80 via-[#202A24]/20 to-transparent" />
               <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 px-3 py-1 text-xs font-bold text-ludika-night backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-ludika-night backdrop-blur-sm">
                   <MapPin className="h-3.5 w-3.5 text-ludika-mauve" />
                   {visual.region}
                 </span>
@@ -77,10 +79,10 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
           <div className="p-6 sm:p-10 space-y-6">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-ludika-rose text-ludika-plum border border-ludika-line">
-                {activeLesson.area}
+                {t(`area.${activeLesson.area}`)}
               </span>
               <span className="text-xs text-slate-500 capitalize font-medium">
-                Nivel: {activeLesson.difficulty}
+                {t('lessons.level', { level: t(`difficulty.${activeLesson.difficulty}`) })}
               </span>
             </div>
 
@@ -92,7 +94,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
               <div className="p-4 bg-ludika-soft rounded-2xl border border-ludika-line text-xs sm:text-sm text-ludika-plum font-medium flex items-start gap-3">
                 <Quetzalcoatl className="w-10 shrink-0" animated={false} mood="wise" />
                 <div>
-                  <span className="font-bold text-ludika-night block mb-0.5">Resumen de Quetzalcóatl</span>
+                  <span className="font-bold text-ludika-night block mb-0.5">{t('lessons.summaryTitle')}</span>
                   {activeLesson.summary}
                 </div>
               </div>
@@ -110,13 +112,13 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
             )}
 
             <div className="pt-6 border-t border-ludika-line flex items-center justify-between gap-3">
-              <span className="text-xs text-slate-500 font-medium">¿Completaste la lectura?</span>
+              <span className="text-xs text-slate-500 font-medium">{t('lessons.readQuestion')}</span>
               <button
                 onClick={() => handleMarkAsRead(activeLesson.id)}
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-ludika-primary hover:bg-ludika-plum active:scale-95 text-white text-xs font-bold rounded-xl shadow-sm transition"
               >
                 <CheckCircle className="w-4 h-4 text-ludika-rose" />
-                <span>Marcar como Leída (+5 pts)</span>
+                <span>{t('lessons.markRead')}</span>
               </button>
             </div>
           </div>
@@ -131,13 +133,13 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-ludika-line bg-[#F8F1E2] p-6">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-ludika-mauve">
-              Biblioteca Cultural Mexicana
+              {t('lessons.kicker')}
             </span>
             <h1 className="font-display text-3xl font-bold text-ludika-night tracking-tight mt-1">
-              Lecciones culturales
+              {t('lessons.title')}
             </h1>
             <p className="text-sm sm:text-base text-ludika-plum mt-1.5 max-w-2xl">
-              Lecturas ilustradas para conocer las raíces, expresiones y sabores de México antes de poner a prueba tus conocimientos.
+              {t('lessons.desc')}
             </p>
           </div>
           <Quetzalcoatl className="w-24 shrink-0 hidden sm:block" mood="wise" />
@@ -151,7 +153,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
                 filterArea === '' ? 'bg-ludika-primary text-white' : 'bg-ludika-soft text-ludika-plum border border-ludika-line hover:bg-ludika-rose'
               }`}
             >
-              Todas
+              {t('common.all')}
             </button>
             {(['historia', 'tradiciones', 'gastronomia', 'arte'] as CulturalArea[]).map((area) => (
               <button
@@ -161,7 +163,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
                   filterArea === area ? 'bg-ludika-primary text-white' : 'bg-ludika-soft text-ludika-plum border border-ludika-line hover:bg-ludika-rose'
                 }`}
               >
-                {area}
+                {t(`area.${area}`)}
               </button>
             ))}
             {isAdmin && (
@@ -177,7 +179,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
                     }`}
                   >
                     <Crown className="w-3 h-3 text-amber-500" />
-                    <span>{area}</span>
+                    <span>{t(`area.${area}`)}</span>
                   </button>
                 ))}
               </>
@@ -188,7 +190,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar una lección"
+              placeholder={t('lessons.searchPlaceholder')}
               className="w-full rounded-xl border border-ludika-line bg-white py-2 pl-9 pr-3 text-sm focus:border-ludika-primary focus:ring-ludika-primary"
             />
           </label>
@@ -198,19 +200,19 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
       <GrecaDivider />
 
       {loading ? (
-        <div className="text-center py-16 text-slate-400 font-medium text-sm">Cargando lecciones...</div>
+        <div className="text-center py-16 text-slate-400 font-medium text-sm">{t('lessons.loading')}</div>
       ) : lessons.length === 0 ? (
         <div className="bg-white rounded-2xl p-12 text-center border border-ludika-line shadow-sm max-w-md mx-auto">
           <BookOpen className="w-10 h-10 text-ludika-mauve mx-auto mb-3" />
-          <h3 className="text-sm font-bold text-slate-800">No hay lecciones disponibles</h3>
-          <p className="text-xs text-slate-500 mt-1">Ejecuta el seed en el backend para poblar los temas de muestra.</p>
+          <h3 className="text-sm font-bold text-slate-800">{t('lessons.emptyTitle')}</h3>
+          <p className="text-xs text-slate-500 mt-1">{t('lessons.emptyDesc')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {lessons
             .filter((lesson) => `${lesson.title} ${lesson.summary || ''} ${lesson.area}`.toLowerCase().includes(search.toLowerCase()))
             .map((lesson) => {
-              const visual = !lesson.isAdminOnly ? getCulturalVisual(lesson.area, lesson.id) : null;
+              const visual = !lesson.isAdminOnly ? getCulturalVisual(lesson.area, lesson.id, language) : null;
               return (
                 <div
                   key={lesson.id}
@@ -226,7 +228,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#202A24]/70 via-transparent to-transparent" />
-                        <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-full bg-white/92 px-2.5 py-0.5 text-[10px] font-bold text-ludika-night backdrop-blur-sm">
+                        <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-ludika-night backdrop-blur-sm">
                           <MapPin className="h-2.5 w-2.5 text-ludika-mauve" />
                           {visual.region}
                         </span>
@@ -238,12 +240,12 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
                     <div className="p-5">
                       <div className="flex items-center gap-1.5">
                         <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-ludika-rose text-ludika-plum border border-ludika-line">
-                          {lesson.area}
+                          {t(`area.${lesson.area}`)}
                         </span>
                         {lesson.isAdminOnly && (
                           <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
                             <Crown className="w-2.5 h-2.5 text-amber-600" />
-                            Admin
+                            {t('common.admin')}
                           </span>
                         )}
                       </div>
@@ -257,7 +259,7 @@ export const LessonsPage: React.FC<LessonsPageProps> = ({ selectedArea, onOpenAu
                   </div>
 
                   <div className="px-5 py-3.5 border-t border-ludika-line/60 bg-ludika-soft/50 flex items-center justify-between text-xs font-bold text-ludika-primary">
-                    <span>Leer tema completo</span>
+                    <span>{t('lessons.readFull')}</span>
                     <Award className="w-4 h-4 text-ludika-mauve" />
                   </div>
                 </div>

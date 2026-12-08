@@ -3,6 +3,7 @@ import { api } from '../services/api';
 import { Quiz, CulturalArea } from '../types';
 import { Trophy, Clock, CheckCircle2, ChevronRight, HelpCircle, Crown, Search, MapPin } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../context/SettingsContext';
 import { getCulturalVisual, GrecaDivider } from '../components/MexicanMotifs';
 import { Quetzalcoatl } from '../components/Quetzalcoatl';
 
@@ -13,6 +14,7 @@ interface QuizzesPageProps {
 
 export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelectQuiz }) => {
   const { user } = useAuth();
+  const { t, language } = useI18n();
   const isAdmin = user?.role === 'administrador';
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,13 +34,13 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-ludika-line bg-[#F8F1E2] p-6">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-ludika-mauve">
-            Desafíos de Cultura Mexicana
+            {t('quizzes.kicker')}
           </span>
           <h1 className="font-display text-3xl font-bold text-ludika-night tracking-tight mt-1">
-            Cuestionarios
+            {t('quizzes.title')}
           </h1>
           <p className="text-sm sm:text-base text-ludika-plum mt-1.5">
-            Pon a prueba lo que sabes de México, desbloquea insignias y suma puntos junto a Quetzalcóatl.
+            {t('quizzes.desc')}
           </p>
         </div>
         <Quetzalcoatl className="w-24 shrink-0 hidden sm:block" mood="excited" />
@@ -52,7 +54,7 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
               filterArea === '' ? 'bg-ludika-primary text-white' : 'bg-ludika-soft text-ludika-plum border border-ludika-line hover:bg-ludika-rose'
             }`}
           >
-            Todas
+            {t('common.all')}
           </button>
           {(['historia', 'tradiciones', 'gastronomia', 'arte'] as CulturalArea[]).map((area) => (
             <button
@@ -62,7 +64,7 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
                 filterArea === area ? 'bg-ludika-primary text-white' : 'bg-ludika-soft text-ludika-plum border border-ludika-line hover:bg-ludika-rose'
               }`}
             >
-              {area}
+              {t(`area.${area}`)}
             </button>
           ))}
           {isAdmin && (
@@ -78,7 +80,7 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
                   }`}
                 >
                   <Crown className="w-3 h-3 text-amber-500" />
-                  <span>{area}</span>
+                  <span>{t(`area.${area}`)}</span>
                 </button>
               ))}
             </>
@@ -89,7 +91,7 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar cuestionario"
+            placeholder={t('quizzes.searchPlaceholder')}
             className="w-full rounded-xl border border-ludika-line bg-white py-2 pl-9 pr-3 text-sm focus:border-ludika-primary focus:ring-ludika-primary"
           />
         </label>
@@ -98,13 +100,13 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
       <GrecaDivider />
 
       {loading ? (
-        <div className="text-center py-16 text-slate-400 font-medium text-sm">Cargando cuestionarios...</div>
+        <div className="text-center py-16 text-slate-400 font-medium text-sm">{t('quizzes.loading')}</div>
       ) : quizzes.length === 0 ? (
         <div className="bg-white rounded-2xl p-12 text-center border-2 border-ludika-rose shadow-sm max-w-md mx-auto">
           <HelpCircle className="w-10 h-10 text-ludika-mauve mx-auto mb-3" />
-          <h3 className="text-sm font-bold text-slate-800">No hay cuestionarios en esta sección</h3>
+          <h3 className="text-sm font-bold text-slate-800">{t('quizzes.emptyTitle')}</h3>
           <p className="text-xs text-slate-500 mt-1">
-            Puedes cambiar de categoría o asegurarte de que el seed esté ejecutado en el backend.
+            {t('quizzes.emptyDesc')}
           </p>
         </div>
       ) : (
@@ -112,7 +114,7 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
           {quizzes
             .filter((quiz) => `${quiz.title} ${quiz.description} ${quiz.area}`.toLowerCase().includes(search.toLowerCase()))
             .map((quiz) => {
-              const visual = !quiz.isAdminOnly ? getCulturalVisual(quiz.area, quiz.id) : null;
+              const visual = !quiz.isAdminOnly ? getCulturalVisual(quiz.area, quiz.id, language) : null;
               return (
                 <div
                   key={quiz.id}
@@ -128,12 +130,12 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#202A24]/75 via-[#202A24]/15 to-transparent" />
                         <div className="absolute bottom-2.5 left-4 right-4 flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-white/92 px-2.5 py-0.5 text-[10px] font-bold text-ludika-night backdrop-blur-sm">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-ludika-night backdrop-blur-sm">
                             <MapPin className="h-2.5 w-2.5 text-ludika-mauve" />
                             {visual.region}
                           </span>
                           <span className="rounded-full bg-[#202A24]/75 px-2.5 py-0.5 text-[10px] font-bold capitalize text-white backdrop-blur-sm">
-                            Dificultad: {quiz.difficulty}
+                            {t('quizzes.difficulty', { level: t(`difficulty.${quiz.difficulty}`) })}
                           </span>
                         </div>
                       </div>
@@ -145,18 +147,18 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
                       <div className="flex items-center justify-between mb-2.5">
                         <div className="flex items-center gap-1.5">
                           <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-ludika-rose text-ludika-plum border border-ludika-line">
-                            {quiz.area}
+                            {t(`area.${quiz.area}`)}
                           </span>
                           {quiz.isAdminOnly && (
                             <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
                               <Crown className="w-2.5 h-2.5 text-amber-600" />
-                              Admin
+                              {t('quizzes.adminBadge')}
                             </span>
                           )}
                         </div>
                         {!visual && (
                           <span className="text-xs text-slate-500 font-semibold capitalize">
-                            Dificultad: {quiz.difficulty}
+                            {t('quizzes.difficulty', { level: t(`difficulty.${quiz.difficulty}`) })}
                           </span>
                         )}
                       </div>
@@ -171,12 +173,12 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
                       {quiz.timeLimit && (
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-ludika-mauve" />
-                          {quiz.timeLimit} min
+                          {quiz.timeLimit} {t('common.min')}
                         </span>
                       )}
                       <span className="flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5 text-ludika-primary" />
-                        Aprobatorio: {quiz.passingScore}%
+                        {t('quizzes.passing', { score: quiz.passingScore })}
                       </span>
                     </div>
 
@@ -185,7 +187,7 @@ export const QuizzesPage: React.FC<QuizzesPageProps> = ({ selectedArea, onSelect
                       className="inline-flex items-center gap-1.5 px-4 py-2 bg-ludika-primary hover:bg-ludika-plum active:scale-95 text-white text-xs font-bold rounded-xl shadow-md shadow-ludika-primary/20 transition-all"
                     >
                       <Trophy className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Comenzar</span>
+                      <span>{t('quizzes.start')}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

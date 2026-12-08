@@ -95,6 +95,17 @@ export interface SubmitQuizPayload {
   timeTaken?: number;
 }
 
+export interface QuizReviewItem {
+  questionId: string;
+  questionText: string;
+  selectedAnswerId: string | null;
+  selectedAnswer: string | null;
+  correctAnswerId: string | null;
+  correctAnswer: string | null;
+  isCorrect: boolean;
+  explanation: string | null;
+}
+
 export interface SubmitQuizResponse {
   result: {
     id: string;
@@ -115,6 +126,7 @@ export interface SubmitQuizResponse {
     passed: boolean;
     pointsEarned: number;
   };
+  review?: QuizReviewItem[];
 }
 
 export interface Badge {

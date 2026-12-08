@@ -138,26 +138,50 @@ export class QuizzesService {
     let totalPoints = 0;
     let maxPoints = 0;
     const userAnswersData: any[] = [];
+    const review: {
+      questionId: string;
+      questionText: string;
+      selectedAnswerId: string | null;
+      selectedAnswer: string | null;
+      correctAnswerId: string | null;
+      correctAnswer: string | null;
+      isCorrect: boolean;
+      explanation: string | null;
+    }[] = [];
 
     for (const question of quiz.questions) {
       maxPoints += question.points;
       const userAnswer = dto.answers.find((a) => a.questionId === question.id);
+      const selectedOption = userAnswer
+        ? question.options.find((o) => o.id === userAnswer.answerId)
+        : undefined;
+      const correctOption = question.options.find((o) => o.isCorrect);
+      const isCorrect = Boolean(selectedOption?.isCorrect);
 
-      if (!userAnswer) continue;
+      if (selectedOption) {
+        if (isCorrect) {
+          correctCount++;
+          totalPoints += question.points;
+        }
 
-      const selectedOption = question.options.find((o) => o.id === userAnswer.answerId);
-      if (!selectedOption) continue;
-
-      const isCorrect = selectedOption.isCorrect;
-      if (isCorrect) {
-        correctCount++;
-        totalPoints += question.points;
+        userAnswersData.push({
+          questionId: question.id,
+          answerId: selectedOption.id,
+          isCorrect,
+        });
       }
 
-      userAnswersData.push({
+      // Repaso completo (incluye preguntas sin responder) para mostrar
+      // las respuestas incorrectas y su explicación al finalizar.
+      review.push({
         questionId: question.id,
-        answerId: userAnswer.answerId,
+        questionText: (question as any).text ?? '',
+        selectedAnswerId: selectedOption?.id ?? null,
+        selectedAnswer: (selectedOption as any)?.text ?? null,
+        correctAnswerId: (correctOption as any)?.id ?? null,
+        correctAnswer: (correctOption as any)?.text ?? null,
         isCorrect,
+        explanation: (question as any).explanation ?? null,
       });
     }
 
@@ -215,6 +239,7 @@ export class QuizzesService {
         passed,
         pointsEarned,
       },
+      review,
     };
   }
 
